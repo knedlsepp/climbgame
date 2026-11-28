@@ -3,7 +3,7 @@
 const params = new URLSearchParams(location.search);
 
 export const CONFIG = {
-  heroName: params.get('name') ?? 'Geburtstagskind',
+  heroName: params.get('name') ?? 'Mathias',
   wife: 'Julia',
   kid1: 'Valentin',
   kid2: 'Luisa',

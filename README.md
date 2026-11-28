@@ -1,6 +1,6 @@
 # Projekt 8a – Der Weg zur 40
 
-Ein kleines 16-Bit-Browserspiel als Geschenk zum 40. Geburtstag: Unser Held will
+Ein kleines 16-Bit-Browserspiel als Geschenk zum 40. Geburtstag: Mathias will
 noch als 39-Jähriger eine **8a** bouldern. Dafür bleiben ihm 16 Tage.
 
 ## Spielablauf
