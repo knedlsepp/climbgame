@@ -29,6 +29,18 @@ const game = new Game(g);
 game.hub = () => new Hub(game);
 game.finale = () => new Finale(game);
 
+// Phones: an edge swipe (back gesture) next to the touch pad would leave the page,
+// and in a tab without history that closes the tab. Keep one spare history entry
+// while playing so the gesture is swallowed instead.
+let guarded = false;
+const guard = () => { if (!guarded) { history.pushState({ projekt8a: 1 }, ''); guarded = true; } };
+addEventListener('pointerdown', guard, true);
+addEventListener('keydown', guard, true);
+addEventListener('popstate', () => {
+  guarded = false;
+  if (!(game.scene instanceof Title || game.scene instanceof Leaderboard)) guard();
+});
+
 // Fetch the leaderboard in the background right away (not in dev scene mode)
 if (!new URLSearchParams(location.search).has('scene')) board.load();
 

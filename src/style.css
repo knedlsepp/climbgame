@@ -20,7 +20,7 @@ canvas {
   image-rendering: crisp-edges;
   box-shadow: 0 0 0 4px #2b1d3d, 0 0 40px #000;
 }
-#pad { display: none; width: 100%; max-width: 520px; justify-content: space-between; align-items: center; padding: 8px 16px 20px; box-sizing: border-box; }
+#pad { display: none; width: 100%; max-width: 520px; justify-content: space-between; align-items: center; padding: 8px 40px 20px; box-sizing: border-box; }
 @media (pointer: coarse) { #pad { display: flex; } }
 #pad button {
   font: 18px monospace; color: #fff; background: #3a2a55; border: 2px solid #6b4fa0; border-radius: 10px;
