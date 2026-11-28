@@ -280,7 +280,7 @@ export class Boulder implements Scene {
     this.tween = null;
     this.shaking = false;
     this.fallT = 0;
-    if (!this.msg) this.msg = 'Unterarme dicht!';
+    if (!this.msg) this.msg = 'Grip ist alle!';
     this.game.audio.sfx('fall');
   }
 
