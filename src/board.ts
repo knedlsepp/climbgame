@@ -10,6 +10,10 @@ const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net
 const TAG = 'projekt8a-climbgame-v1';
 const KIND = 30078; // application-specific data
 const LOCAL = 'projekt8a-board-v1';
+const HIDE_TAG = TAG + '-hide';
+/** Public key of the admin who may hide entries (secret key stays with Josef) */
+const ADMIN_PUBKEY = 'ff3d257e331667158d31091fea60fb4212a69cb4ad49876c3ecc050c212761c6';
+const ADMIN_STORE = 'projekt8a-admin';
 
 export function scoreFor(s: State) {
   const base = 1000;
@@ -28,6 +32,43 @@ class Board {
   status: 'idle' | 'loading' | 'ready' | 'offline' = 'idle';
   mine: string | null = null;
   private loaded = false;
+  private hidden = new Set<string>();
+  private adminKey: Uint8Array | null = null;
+
+  get isAdmin() { return !!this.adminKey; }
+
+  /** ?admin=nsec1... (or a remembered key) unlocks hiding entries */
+  async initAdmin() {
+    const fromUrl = new URLSearchParams(location.search).get('admin');
+    let raw = fromUrl;
+    try { raw = raw ?? localStorage.getItem(ADMIN_STORE); } catch { /* ignore */ }
+    if (!raw) return;
+    try {
+      const { decode } = await import('nostr-tools/nip19');
+      const { getPublicKey } = await import('nostr-tools/pure');
+      const d = decode(raw.trim());
+      if (d.type !== 'nsec') return;
+      if (getPublicKey(d.data) !== ADMIN_PUBKEY) return;
+      this.adminKey = d.data;
+      try { localStorage.setItem(ADMIN_STORE, raw.trim()); } catch { /* ignore */ }
+      if (fromUrl) history.replaceState(null, '', location.pathname); // keep the key out of the address bar
+    } catch { /* invalid key */ }
+  }
+
+  async hide(id: string) {
+    if (!this.adminKey) return;
+    this.hidden.add(id);
+    if (id.startsWith('local-') || new URLSearchParams(location.search).has('scene')) return;
+    try {
+      const { finalizeEvent } = await import('nostr-tools/pure');
+      const { SimplePool } = await import('nostr-tools/pool');
+      const ev = finalizeEvent({
+        kind: KIND, created_at: Math.floor(Date.now() / 1000),
+        tags: [['d', `${HIDE_TAG}:${id}`], ['t', HIDE_TAG], ['e', id]], content: '',
+      }, this.adminKey);
+      await Promise.any(new SimplePool().publish(RELAYS, ev));
+    } catch (err) { console.warn('Ausblenden fehlgeschlagen', err); }
+  }
 
   constructor() {
     try {
@@ -35,7 +76,7 @@ class Board {
     } catch { /* ignore */ }
   }
 
-  get top() { return [...this.byId.values()].sort((a, b) => b.score - a.score || a.ts - b.ts); }
+  get top() { return [...this.byId.values()].filter((e) => !this.hidden.has(e.id)).sort((a, b) => b.score - a.score || a.ts - b.ts); }
 
   private saveLocal(e: Entry) {
     try {
@@ -52,7 +93,11 @@ class Board {
     try {
       const { SimplePool } = await import('nostr-tools/pool');
       const pool = new SimplePool();
-      const events = await pool.querySync(RELAYS, { kinds: [KIND], '#t': [TAG], limit: 500 }, { maxWait: 4000 });
+      const [events, hides] = await Promise.all([
+        pool.querySync(RELAYS, { kinds: [KIND], '#t': [TAG], limit: 500 }, { maxWait: 4000 }),
+        pool.querySync(RELAYS, { kinds: [KIND], authors: [ADMIN_PUBKEY], '#t': [HIDE_TAG], limit: 500 }, { maxWait: 4000 }),
+      ]);
+      for (const h of hides) for (const t of h.tags) if (t[0] === 'e' && t[1]) this.hidden.add(t[1]);
       for (const ev of events) {
         try {
           const c = JSON.parse(ev.content);

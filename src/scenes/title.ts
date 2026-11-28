@@ -4,6 +4,7 @@ import { Game, Scene } from '../game';
 import { arrow, G, H, LOOKS, panel, person, rect, stand, text, W, wrap } from '../gfx';
 import { newState } from '../state';
 import { mountains, sky } from './bg';
+import { Leaderboard } from './leaderboard';
 
 export class Title implements Scene {
   t = 0;
@@ -16,6 +17,10 @@ export class Title implements Scene {
       this.game.audio.sfx('select');
       this.game.state = newState();
       this.game.go(new Intro(this.game));
+    }
+    if (this.game.input.hit('b')) {
+      this.game.audio.sfx('select');
+      this.game.go(new Leaderboard(this.game));
     }
   }
   draw(g: G) {
@@ -39,6 +44,7 @@ export class Title implements Scene {
     text(g, 'Countdown zum 40er', W / 2, y + 50, '#fff', 'center');
     if (Math.floor(this.t * 2) % 2 === 0) text(g, 'Drücke A / Leertaste', W / 2, 160, '#fff', 'center');
     text(g, 'M = Ton aus', W - 4, 4, '#cdb', 'right', 8, null);
+    text(g, 'B = Bestenliste', W / 2, 172, '#ffd27d', 'center');
   }
 }
 

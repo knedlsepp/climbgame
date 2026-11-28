@@ -7,6 +7,7 @@ import { Hub } from './scenes/hub';
 import { Boulder } from './scenes/boulder';
 import { Julia } from './scenes/julia';
 import { Kids } from './scenes/kids';
+import { Leaderboard } from './scenes/leaderboard';
 import { Title } from './scenes/title';
 
 const canvas = document.getElementById('screen') as HTMLCanvasElement;
@@ -31,7 +32,7 @@ document.fonts.load(`8px ${FONT}`).finally(() => {
   // Dev shortcut: ?scene=boulder|kids|julia|finale&grade=0..3
   const q = new URLSearchParams(location.search);
   const scenes: Record<string, () => import('./game').Scene> = {
-    boulder: () => new Boulder(game), kids: () => new Kids(game), julia: () => new Julia(game), finale: () => new Finale(game), hub: () => new Hub(game),
+    boulder: () => new Boulder(game), kids: () => new Kids(game), julia: () => new Julia(game), finale: () => new Finale(game), hub: () => new Hub(game), board: () => new Leaderboard(game),
   };
   if (q.has('scene')) (window as unknown as { game: Game }).game = game;
   if (q.has('grade')) game.state.sent = Math.min(q.get('scene') === 'finale' ? 4 : 3, Number(q.get('grade')));

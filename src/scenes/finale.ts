@@ -4,8 +4,8 @@ import { Game, Scene } from '../game';
 import { G, LOOKS, panel, Particles, person, rect, stand, text, W, wrap } from '../gfx';
 import { GRADES } from '../state';
 import { board, scoreFor } from '../board';
+import { Leaderboard } from './leaderboard';
 import { livingRoom } from './bg';
-import { Title } from './title';
 
 const CONFETTI = ['#ff6b6b', '#ffd43b', '#69db7c', '#4dabf7', '#da77f2', '#fff'];
 
@@ -31,8 +31,7 @@ export class Finale implements Scene {
     if (this.t > 1.5 && this.game.input.hit('a')) {
       this.game.audio.sfx('select');
       if (this.page === 0) this.page = 1;
-      else if (this.page === 1) { if (this.success) this.openInput(); else this.page = 3; }
-      else this.game.go(new Title(this.game));
+      else if (this.success) this.openInput(); else this.game.go(new Leaderboard(this.game));
     }
   }
 
@@ -52,9 +51,9 @@ export class Finale implements Scene {
       const name = el.value;
       el.remove();
       this.input = null;
-      this.page = 3;
       this.game.audio.sfx('win');
-      await board.add(name, this.game.state);
+      board.add(name, this.game.state);
+      this.game.go(new Leaderboard(this.game));
     };
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
     el.addEventListener('blur', () => setTimeout(() => this.input && this.input.focus(), 100));
@@ -106,7 +105,6 @@ export class Finale implements Scene {
     person(g, L.luisa, { ...stand(236, 158 - j(3), L.luisa, 'up'), smile: true });
     this.fx.draw(g);
 
-    if (this.page === 3) return this.drawBoard(g);
     if (this.page === 2) {
       const sc = scoreFor(s);
       panel(g, 20, 14, W - 40, 130);
@@ -135,24 +133,5 @@ export class Finale implements Scene {
       wrap(CONFIG.message, 34).forEach((l, i) => text(g, l, 20, 60 + i * 11, '#fff'));
       text(g, this.success ? 'A = in die Bestenliste' : 'A = Bestenliste', W / 2, 86, '#c0eb75', 'center');
     }
-  }
-
-  drawBoard(g: G) {
-    panel(g, 16, 8, W - 32, 164);
-    text(g, 'TRAINER-BESTENLISTE', W / 2, 16, '#ffd27d', 'center');
-    const top = board.top.slice(0, 9);
-    top.forEach((e, i) => {
-      const y = 32 + i * 12;
-      const me = e.id === board.mine;
-      const c = me ? '#ffd27d' : i === 0 ? '#c0eb75' : '#fff';
-      text(g, `${i + 1}.`, 44, y, c, 'right');
-      text(g, e.name, 52, y, c);
-      text(g, `${e.score}`, W - 28, y, c, 'right');
-    });
-    const st = board.status === 'loading' ? 'Lade Bestenliste...'
-      : board.status === 'offline' ? 'Offline: nur eigene Einträge'
-      : top.length === 0 ? 'Noch keine Einträge' : (board.top.length === 1 ? '1 Eintrag' : `${board.top.length} Einträge`);
-    text(g, st, W / 2, 142, '#8fd3ff', 'center');
-    text(g, 'A = nochmal spielen', W / 2, 156, '#c0eb75', 'center');
   }
 }
