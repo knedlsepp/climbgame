@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>Projekt 8a</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="wrap">
+      <canvas id="screen" width="320" height="180"></canvas>
+    </div>
+    <div id="pad">
+      <div class="dpad">
+        <button data-key="up" class="u">▲</button>
+        <button data-key="left" class="l">◀</button>
+        <button data-key="right" class="r">▶</button>
+        <button data-key="down" class="d">▼</button>
+      </div>
+      <div class="ab">
+        <button data-key="b" class="b">B</button>
+        <button data-key="a" class="a">A</button>
+      </div>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
