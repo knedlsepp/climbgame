@@ -14,6 +14,7 @@ const DRAIN = [2.5, 3.5, 4.5, 5.5];
 const COST = [8, 10, 12, 14];
 const MOVES = [8, 10, 12, 14];
 const DYNOS = [0, 1, 1, 2];
+const SHAKE_CAP = 0.7;
 const COLOR = ['#40c057', '#fab005', '#e03131', '#343a40'];
 const WEIGHTS: Record<HoldType, number>[] = [
   { jug: 5, pinch: 3, sloper: 1, crimp: 1 },
@@ -48,6 +49,7 @@ export class Boulder implements Scene {
   msg = '';
   fx = new Particles();
   shaking = false;
+  wantShake = false;
 
   constructor(private game: Game) {
     this.gi = game.state.sent;
@@ -106,7 +108,7 @@ export class Boulder implements Scene {
 
   get next() { return Math.max(this.lh, this.rh) + 1; }
   get moveCost() { return Math.max(2, COST[this.gi] - this.game.state.kraft * 0.15); }
-  get dynoWindow() { return 0.14 + this.game.state.kraft / 500; }
+  get dynoWindow() { return 0.24 + this.game.state.kraft / 400; }
 
   body() {
     let [lx, ly] = this.lp, [rx, ry] = this.rp;
@@ -173,10 +175,11 @@ export class Boulder implements Scene {
       case 'climb': {
         const lt = this.holds[this.lh].type, rt = this.holds[this.rh].type;
         const onJug = lt === 'jug' || rt === 'jug';
-        this.shaking = inp.down('down') && onJug && !this.tween;
+        this.wantShake = inp.down('down');
+        this.shaking = this.wantShake && onJug && !this.tween && this.grip < this.maxGrip * SHAKE_CAP;
         this.grip -= DRAIN[this.gi] * (HF[lt] + HF[rt]) / 2 * dt;
         // shaking out helps, but the pump never fully goes away (max 60%)
-        if (this.shaking && this.grip < this.maxGrip * 0.6) this.grip = Math.min(this.maxGrip * 0.6, this.grip + 14 * dt);
+        if (this.shaking) this.grip = Math.min(this.maxGrip * SHAKE_CAP, this.grip + 14 * dt);
         if (!this.tween && !this.shaking) {
           const nh = this.holds[this.next];
           const pressed = (['left', 'up', 'right'] as const).find((k) => inp.hit(k));
@@ -239,7 +242,7 @@ export class Boulder implements Scene {
     return -(base.hip[1] - this.fallY) - 18;
   }
 
-  dynoPos() { return (Math.sin(this.dynoT * 3.4 - Math.PI / 2) + 1) / 2; }
+  dynoPos() { const p = (this.dynoT / 0.9) % 2; return p < 1 ? p : 2 - p; }
 
   move(dur: number, costMul: number) {
     const idx = this.next;
@@ -351,12 +354,19 @@ export class Boulder implements Scene {
     const col = f > 0.5 ? '#51cf66' : f > 0.25 ? '#fcc419' : '#ff6b6b';
     rect(g, gx, gy + gh * (1 - f), 12, gh * f, col);
     rect(g, gx, gy + gh * (1 - f), 3, gh * f, 'rgba(255,255,255,0.35)');
+    rect(g, gx - 3, gy + gh * (1 - SHAKE_CAP), 18, 1, '#8fd3ff');
     // hold info
     if (this.phase === 'climb') {
       const lt = this.holds[this.lh].type, rt = this.holds[this.rh].type;
       text(g, `${HOLD_NAME[lt]} / ${HOLD_NAME[rt]}`, 6, H - 22, '#fff');
       const onJug = lt === 'jug' || rt === 'jug';
-      text(g, this.shaking ? 'Schüttelt aus...' : onJug ? 'Runter halten = ausschütteln' : 'Pfeil = nächster Griff', 6, H - 11, this.shaking ? '#8fd3ff' : '#ffd27d');
+      const full = this.grip >= this.maxGrip * SHAKE_CAP;
+      const [hint, hc] = this.shaking ? ['Schüttelt aus...', '#8fd3ff']
+        : this.wantShake && !onJug ? ['Nur am Henkel schütteln!', '#ff8fa3']
+        : this.wantShake && full ? ['Mehr geht nicht (Linie)', '#ff8fa3']
+        : onJug && !full ? ['Runter halten = ausschütteln', '#ffd27d']
+        : ['Pfeil-Griff = nächster Zug', '#ffd27d'];
+      text(g, hint, 6, H - 11, hc);
     }
 
     if (this.phase === 'dyno') {
@@ -375,7 +385,7 @@ export class Boulder implements Scene {
       const tips = [
         'Griffe sind Pfeile: drück sie!',
         'Falsche Taste kostet Grip.',
-        'Am Henkel: runter = schütteln.',
+        'Henkel: runter = schütteln.',
         'Dyno: A im grünen Bereich.',
       ];
       tips.forEach((tp, i) => text(g, tp, 38, 64 + i * 12, '#fff'));
