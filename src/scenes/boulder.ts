@@ -75,21 +75,31 @@ export class Boulder implements Scene {
     while (dynos.size < DYNOS[gi]) dynos.add(4 + Math.floor(Math.random() * (moves - 4)));
     const rest = 2 + Math.floor(moves / 2);
     let prevY = -38;
+    let lastKey: MoveKey = 'up';
     for (let i = 2; i < 2 + moves; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const dyno = dynos.has(i) && i !== rest;
       const y = prevY - (dyno ? 28 : 13 + Math.random() * 6);
       // the same hand's previous hold decides the direction: left, straight up, or right
       const prevX = h[i - 2].x;
-      const want = (['left', 'up', 'right'] as const)[Math.floor(Math.random() * 3)];
-      const shift = want === 'left' ? -(10 + Math.random() * 8) : want === 'right' ? 10 + Math.random() * 8 : (Math.random() - 0.5) * 4;
-      let x = prevX + shift;
-      // keep the hand on its side of the body and the route on screen
       const other = h[i - 1].x;
-      if (side < 0) x = Math.min(x, other - 6); else x = Math.max(x, other + 6);
-      x = Math.max(110, Math.min(220, x));
-      const dx = x - prevX;
-      const key: MoveKey = Math.abs(dx) < 5 ? 'up' : dx < 0 ? 'left' : 'right';
+      // keep the hand on its side of the body and the route on screen
+      const place = (want: MoveKey) => {
+        const shift = want === 'left' ? -(10 + Math.random() * 8) : want === 'right' ? 10 + Math.random() * 8 : (Math.random() - 0.5) * 4;
+        let x = prevX + shift;
+        if (side < 0) x = Math.min(x, other - 6); else x = Math.max(x, other + 6);
+        return Math.max(110, Math.min(220, x));
+      };
+      const keyOf = (x: number): MoveKey => (Math.abs(x - prevX) < 5 ? 'up' : x < prevX ? 'left' : 'right');
+      // straight-up moves are the easy ones: at most one in a row, and rarer on harder grades
+      const upOk = lastKey !== 'up' && Math.random() < [0.4, 0.35, 0.3, 0.2][gi];
+      const sides: MoveKey[] = Math.random() < 0.5 ? ['left', 'right'] : ['right', 'left'];
+      let x = place(upOk ? 'up' : sides[0]);
+      if (!upOk && keyOf(x) === 'up') x = place(sides[1]);
+      if (!upOk && keyOf(x) === 'up') x = prevX + (side < 0 ? -12 : 12); // last resort: step outwards
+      x = Math.max(104, Math.min(226, x));
+      const key = keyOf(x);
+      lastKey = key;
       const last = i === 1 + moves;
       const type: HoldType = last || i === rest ? 'jug' : pick(WEIGHTS[gi]);
       h.push({ x, y, type, key: dyno ? 'dyno' : key, top: last });
