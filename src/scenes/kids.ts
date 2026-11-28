@@ -42,7 +42,7 @@ export class Kids implements Scene {
     this.t0 = this.useCtx ? this.game.audio.songStart : performance.now() / 1000 + 0.08;
   }
 
-  get time() { return (this.useCtx ? this.game.audio.ctx!.currentTime : performance.now() / 1000) - this.t0; }
+  get time() { return (this.useCtx ? this.game.audio.heardNow : performance.now() / 1000) - this.t0; }
 
   judge(lane: 'L' | 'R') {
     const t = this.time;
@@ -127,7 +127,9 @@ export class Kids implements Scene {
     for (const lane of ['L', 'R'] as const) {
       const x = LANE_X[lane];
       rect(g, x - 1, 0, 2, H, 'rgba(255,255,255,0.12)');
-      rect(g, x - 11, HIT_Y - 8, 22, 16, '#1a1020');
+      // pulse on every beat, so the beat is visible too
+      const onBeat = this.time > 0 && (this.time / BEAT) % 1 < 0.15;
+      rect(g, x - 11, HIT_Y - 8, 22, 16, onBeat ? '#ffffff' : '#1a1020');
       rect(g, x - 10, HIT_Y - 7, 20, 14, this.lift[lane] < 0.3 ? '#ffd27d' : '#5a4a7a');
       arrow(g, x, HIT_Y, lane === 'L' ? 'left' : 'right', '#fff');
     }

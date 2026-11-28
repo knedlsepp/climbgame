@@ -47,6 +47,17 @@ export class Chip {
 
   get now() { return this.ctx ? this.ctx.currentTime : performance.now() / 1000; }
 
+  /** Audio-clock time of the sound reaching the speaker right now (smooth, latency-compensated) */
+  get heardNow() {
+    const c = this.ctx;
+    if (!c) return performance.now() / 1000;
+    const ts = c.getOutputTimestamp?.();
+    if (ts && ts.contextTime && ts.performanceTime) {
+      return ts.contextTime + (performance.now() - ts.performanceTime) / 1000;
+    }
+    return c.currentTime - (c.outputLatency || 0) - (c.baseLatency || 0);
+  }
+
   toggleMute() {
     this.muted = !this.muted;
     if (this.ctx) this.master.gain.value = this.muted ? 0 : 0.18;
