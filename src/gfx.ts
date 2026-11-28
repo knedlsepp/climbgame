@@ -115,16 +115,25 @@ export function heart(g: G, x: number, y: number, c = '#ff4d6d') {
 
 export interface Look {
   skin: string; hair: string; shirt: string; pants: string; shoes: string;
-  long?: boolean; beard?: string; kid?: boolean; dress?: boolean;
+  long?: boolean; beard?: string; size?: Size; dress?: boolean;
 }
+
+export type Size = 'tall' | 'adult' | 'kid' | 'baby';
+/** body proportions: torso height, torso width, head size, leg length, arm length */
+export const DIMS: Record<Size, { torso: number; tw: number; hs: number; leg: number; arm: number }> = {
+  tall: { torso: 10, tw: 7, hs: 6, leg: 9, arm: 8 },
+  adult: { torso: 8, tw: 6, hs: 6, leg: 7, arm: 7 },
+  kid: { torso: 6, tw: 5, hs: 5, leg: 5, arm: 5 },
+  baby: { torso: 4, tw: 5, hs: 5, leg: 2, arm: 3 },
+};
 
 export interface Pose { hip: P; lh: P; rh: P; lf: P; rf: P; back?: boolean; blink?: boolean; smile?: boolean }
 
 export const LOOKS = {
-  hero: { skin: '#f1c27d', hair: '#5a3a22', beard: '#6b4429', shirt: '#2a9d8f', pants: '#3d405b', shoes: '#e76f51' } as Look,
-  julia: { skin: '#f3c9a0', hair: '#9c4a2a', long: true, dress: true, shirt: '#e85d75', pants: '#f3c9a0', shoes: '#f4f0e8' } as Look,
-  valentin: { skin: '#f6d0a8', hair: '#c8a165', kid: true, shirt: '#457b9d', pants: '#1d3557', shoes: '#e63946' } as Look,
-  luisa: { skin: '#f6d0a8', hair: '#e9c46a', kid: true, long: true, dress: true, shirt: '#ffb703', pants: '#f6d0a8', shoes: '#8338ec' } as Look,
+  hero: { size: 'tall', skin: '#f1c27d', hair: '#5a3a22', beard: '#6b4429', shirt: '#2a9d8f', pants: '#3d405b', shoes: '#e76f51' } as Look,
+  julia: { size: 'adult', skin: '#f3c9a0', hair: '#9c4a2a', long: true, dress: true, shirt: '#e85d75', pants: '#f3c9a0', shoes: '#f4f0e8' } as Look,
+  valentin: { skin: '#f6d0a8', hair: '#c8a165', size: 'kid', shirt: '#457b9d', pants: '#1d3557', shoes: '#e63946' } as Look,
+  luisa: { skin: '#f6d0a8', hair: '#e9c46a', size: 'baby', shirt: '#ffb703', pants: '#ffb703', shoes: '#f6d0a8' } as Look,
 };
 
 const OUT = '#1a1020';
@@ -132,8 +141,7 @@ const OUT = '#1a1020';
 function personPass(g: G, L: Look, p: Pose, o: boolean) {
   const C = (c: string) => (o ? OUT : c);
   const t = o ? 4 : 2; // limb thickness (outline is wider)
-  const k = L.kid;
-  const torso = k ? 6 : 9, tw = k ? 5 : 7, hs = k ? 5 : 6;
+  const { torso, tw, hs } = DIMS[L.size ?? 'adult'];
   const [hx, hy] = p.hip.map(Math.round) as P;
   const sy = hy - torso;
   const e = o ? 1 : 0;
@@ -183,11 +191,10 @@ export function person(g: G, L: Look, p: Pose) {
 }
 
 /** Standing pose helper. arms: 'down' | 'up' | 'wave' | 'hips' */
-export function stand(x: number, y: number, kid = false, arms: 'down' | 'up' | 'wave' | 'out' = 'down', bob = 0): Pose {
-  const leg = kid ? 5 : 8, torso = kid ? 6 : 9;
+export function stand(x: number, y: number, L: Look, arms: 'down' | 'up' | 'wave' | 'out' = 'down', bob = 0): Pose {
+  const { leg, torso, arm: l } = DIMS[L.size ?? 'adult'];
   const hipY = y - leg - bob;
   const sy = hipY - torso;
-  const l = kid ? 5 : 7;
   const hands: Record<string, [P, P]> = {
     down: [[x - 5, sy + l + 2], [x + 5, sy + l + 2]],
     up: [[x - 5, sy - l], [x + 5, sy - l]],

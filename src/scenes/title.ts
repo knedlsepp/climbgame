@@ -31,7 +31,7 @@ export class Title implements Scene {
     rect(g, 0, 172, W, 8, '#2e4a2e');
     // hero celebrating on top
     const bob = Math.round(Math.abs(Math.sin(this.t * 4)) * 2);
-    person(g, LOOKS.hero, { ...stand(158, 120, false, 'up', bob), smile: true });
+    person(g, LOOKS.hero, { ...stand(158, 120, LOOKS.hero, 'up', bob), smile: true });
     // logo
     const y = 18 + Math.round(Math.sin(this.t * 2) * 2);
     text(g, 'PROJEKT', W / 2, y, '#ffd27d', 'center', 16, '#5a1d3a');
@@ -72,10 +72,10 @@ export class Intro implements Scene {
     rect(g, 0, 150, W, 30, '#2e4a2e');
     const L = LOOKS;
     const bob = (k: number) => Math.round(Math.abs(Math.sin(this.t * 3 + k)) * 1.5);
-    person(g, L.julia, stand(130, 156, false, 'wave', bob(0)));
-    person(g, L.hero, stand(155, 156, false, 'down'));
-    person(g, L.valentin, stand(176, 156, true, 'up', bob(1)));
-    person(g, L.luisa, stand(192, 156, true, 'wave', bob(2)));
+    person(g, L.julia, stand(130, 156, L.julia, 'wave', bob(0)));
+    person(g, L.hero, stand(155, 156, L.hero, 'down'));
+    person(g, L.valentin, stand(176, 156, L.valentin, 'up', bob(1)));
+    person(g, L.luisa, stand(192, 156, L.luisa, 'wave', bob(2)));
     panel(g, 12, 10, W - 24, 70);
     const page = pages()[this.i];
     wrap(page.slice(0, Math.floor(this.chars)), 34).forEach((l, k) => text(g, l, 22, 20 + k * 12));

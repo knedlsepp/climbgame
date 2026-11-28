@@ -52,10 +52,10 @@ export class Finale implements Scene {
     // family jumping
     const j = (k: number) => Math.round(Math.abs(Math.sin(this.t * 5 + k)) * 6);
     const L = LOOKS;
-    person(g, L.julia, { ...stand(110, 156 - j(1), false, 'up'), smile: true });
-    person(g, L.hero, { ...stand(212, 156 - j(0), false, 'up'), smile: true });
-    person(g, L.valentin, { ...stand(88, 158 - j(2), true, 'up'), smile: true });
-    person(g, L.luisa, { ...stand(236, 158 - j(3), true, 'up'), smile: true });
+    person(g, L.julia, { ...stand(110, 156 - j(1), L.julia, 'up'), smile: true });
+    person(g, L.hero, { ...stand(212, 156 - j(0), L.hero, 'up'), smile: true });
+    person(g, L.valentin, { ...stand(88, 158 - j(2), L.valentin, 'up'), smile: true });
+    person(g, L.luisa, { ...stand(236, 158 - j(3), L.luisa, 'up'), smile: true });
     this.fx.draw(g);
 
     panel(g, 10, 18, W - 20, this.page === 0 ? 92 : 80);

@@ -106,16 +106,16 @@ export class Julia implements Scene {
     const lifting = this.phase === 'lift' || (this.phase === 'result' && this.held > 0 && !this.dropped);
     if (lifting) {
       const lean = Math.round(this.b * 5);
-      const hero: Pose = { ...stand(HX + lean, GY, false, 'up'), smile: true };
+      const hero: Pose = { ...stand(HX + lean, GY, LOOKS.hero, 'up'), smile: true };
       hero.lf = [HX - 4, GY]; hero.rf = [HX + 4, GY];
       hero.lh = [HX + lean * 2 - 5, GY - 39]; hero.rh = [HX + lean * 2 + 5, GY - 39];
       person(g, LOOKS.hero, hero);
       lyingLady(g, LOOKS.julia, HX + lean * 2 + 2, GY - 42 + Math.round(Math.sin(this.t * 3)), this.t);
     } else {
-      person(g, LOOKS.hero, { ...stand(HX, GY, false, 'out'), smile: true });
+      person(g, LOOKS.hero, { ...stand(HX, GY, LOOKS.hero, 'out'), smile: true });
       const running = this.phase === 'run';
       const jx = this.phase === 'intro' ? 250 : this.phase === 'result' ? HX + 22 : this.jx;
-      const p = stand(Math.round(jx), GY, false, running ? 'out' : 'wave', 0);
+      const p = stand(Math.round(jx), GY, LOOKS.julia, running ? 'out' : 'wave', 0);
       if (running) {
         const ph = Math.sin(this.t * 18) * 4;
         p.lf = [jx - 2 + ph, GY]; p.rf = [jx + 2 - ph, GY];

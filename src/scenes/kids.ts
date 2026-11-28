@@ -1,7 +1,7 @@
 import { CONFIG } from '../config';
 import { SONGS } from '../audio';
 import { Game, Scene } from '../game';
-import { arrow, bands, G, H, LOOKS, P, panel, Particles, person, Pose, rect, stand, text, W } from '../gfx';
+import { arrow, bands, G, H, Look, LOOKS, P, panel, Particles, person, Pose, rect, stand, text, W } from '../gfx';
 import { clampStat } from '../state';
 import { livingRoom } from './bg';
 
@@ -104,14 +104,14 @@ export class Kids implements Scene {
     const k = (lane: 'L' | 'R') => Math.sin(Math.PI * this.lift[lane]);
     const kL = k('L'), kR = k('R');
     const squat = Math.round(Math.max(kL, kR) * 2);
-    const hero: Pose = { ...stand(hx, gy, false, 'down', -squat), smile: kL + kR > 0.5 };
+    const hero: Pose = { ...stand(hx, gy, LOOKS.hero, 'down', -squat), smile: kL + kR > 0.5 };
     hero.lf = [hx - 4, gy]; hero.rf = [hx + 4, gy];
-    const kidPose = (rest: number, side: number, kk: number): Pose => {
+    const kidPose = (L: Look, rest: number, side: number, kk: number): Pose => {
       const x = rest + (hx + side * 8 - rest) * Math.min(1, kk * 1.6);
       const y = gy - kk * 30;
-      return { ...stand(x, y, true, kk > 0.3 ? 'up' : 'down'), smile: kk > 0.2 };
+      return { ...stand(x, y, L, kk > 0.3 ? 'up' : 'down'), smile: kk > 0.2 };
     };
-    const vp = kidPose(60, -1, kL), lp = kidPose(124, 1, kR);
+    const vp = kidPose(LOOKS.valentin, 60, -1, kL), lp = kidPose(LOOKS.luisa, 124, 1, kR);
     const hand = (p: Pose, side: number): P => [p.hip[0] + side * 2, p.hip[1] - 2];
     if (kL > 0.05) hero.lh = hand(vp, -1);
     if (kR > 0.05) hero.rh = hand(lp, 1);

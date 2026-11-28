@@ -40,10 +40,10 @@ export class Hub implements Scene {
     livingRoom(g, this.t);
     const L = LOOKS;
     const bob = (k: number) => Math.round(Math.abs(Math.sin(this.t * 2.5 + k)) * 1.2);
-    person(g, L.julia, { ...stand(222, 152, false, 'down', bob(0)), blink: Math.sin(this.t * 1.3) > 0.97 });
-    person(g, L.hero, { ...stand(246, 154, false, this.sel === 0 ? 'up' : 'out', 0), smile: true });
-    person(g, L.valentin, stand(270, 156, true, 'wave', bob(1)));
-    person(g, L.luisa, stand(286, 157, true, 'down', bob(2)));
+    person(g, L.julia, { ...stand(222, 146, L.julia, 'down', bob(0)), blink: Math.sin(this.t * 1.3) > 0.97 });
+    person(g, L.hero, { ...stand(246, 146, L.hero, this.sel === 0 ? 'up' : 'out', 0), smile: true });
+    person(g, L.valentin, stand(268, 146, L.valentin, 'wave', bob(1)));
+    person(g, L.luisa, stand(284, 146, L.luisa, 'down', bob(2)));
 
     // header
     panel(g, 6, 4, W - 12, 22);
