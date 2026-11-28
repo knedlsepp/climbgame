@@ -47,15 +47,20 @@ export class Chip {
 
   get now() { return this.ctx ? this.ctx.currentTime : performance.now() / 1000; }
 
-  /** Audio-clock time of the sound reaching the speaker right now (smooth, latency-compensated) */
+  private off = 0;
+  private offOk = false;
+  /** Audio-clock time of the sound reaching the speaker right now.
+   *  Smooth (performance.now based) but continuously re-anchored to the audio
+   *  clock, so it can never drift away from the music over a whole song. */
   get heardNow() {
     const c = this.ctx;
-    if (!c) return performance.now() / 1000;
-    const ts = c.getOutputTimestamp?.();
-    if (ts && ts.contextTime && ts.performanceTime) {
-      return ts.contextTime + (performance.now() - ts.performanceTime) / 1000;
-    }
-    return c.currentTime - (c.outputLatency || 0) - (c.baseLatency || 0);
+    const perf = performance.now() / 1000;
+    if (!c) return perf;
+    const raw = c.currentTime - (c.outputLatency || c.baseLatency || 0);
+    const err = raw - (perf + this.off);
+    if (!this.offOk || Math.abs(err) > 0.08 || c.state !== 'running') { this.off = raw - perf; this.offOk = true; }
+    else this.off += err * 0.05;
+    return perf + this.off;
   }
 
   toggleMute() {
