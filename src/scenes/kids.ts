@@ -7,7 +7,7 @@ import { livingRoom } from './bg';
 
 const BPM = 110;
 const BEAT = 60 / BPM;
-const START_BEAT = 16;
+const START_BEAT = 8;
 const CHART = [
   'L.R.L.R.', 'L.R.L.R.', 'L.L.R.R.', 'L.R.L...',
   'R.L.R.L.', 'L.L.R.R.', 'LR..LR..', 'L.R.L...',

@@ -189,16 +189,16 @@ export const SONGS: Record<string, Song> = {
     loop: false,
     tracks: [
       { wave: 'square', vol: 0.1, notes: seq(`
-        r/8 r/8 r/8 r/8
+        r/8 r/8
         G4/2 C5/2 E5/2 C5/2 | G4/2 C5/2 E5/2 G5/2 | F5/2 E5/2 D5/2 C5/2 | D5/6 r/2
         A4/2 D5/2 F5/2 D5/2 | B4/2 D5/2 G5/2 F5/2 | E5/2 D5/2 C5/2 D5/2 | E5/6 r/2
         G5/1 A5/1 G5/2 E5/2 C5/2 | F5/1 G5/1 F5/2 D5/2 B4/2 | C5/2 E5/2 G5/2 B5/2 | C6/6 r/2 r/8`) },
       { wave: 'triangle', vol: 0.3, notes: seq(`
-        C3/2 r/2 C3/2 r/2 C3/2 r/2 C3/2 r/2 r/16
+        C3/2 r/2 C3/2 r/2 C3/2 r/2 C3/2 r/2
         ${rep('C3/2 G3/2', 4)} ${rep('F2/2 C3/2', 2)} ${rep('G2/2 D3/2', 2)}
         ${rep('D3/2 A3/2', 2)} ${rep('G2/2 D3/2', 2)} ${rep('C3/2 G3/2', 2)} ${rep('C3/2 G3/2', 2)}
         ${rep('C3/2 G3/2', 2)} ${rep('G2/2 D3/2', 2)} ${rep('A2/2 E3/2', 2)} C3/8 r/8`) },
-      { wave: 'drums', vol: 0.2, notes: seq(`${rep('h/2', 4)} ${rep('s/2', 4)} ${rep('h/2 h/2 h/2 h/2', 2)} ${rep('k/2 h/2 s/2 h/2', 12)} r/8`) },
+      { wave: 'drums', vol: 0.2, notes: seq(`${rep('h/2', 4)} ${rep('s/2', 4)} ${rep('k/2 h/2 s/2 h/2', 12)} r/8`) },
     ],
   },
   // Slow, dreamy dance theme in F major (original)
