@@ -41,6 +41,13 @@ addEventListener('popstate', () => {
   if (!(game.scene instanceof Title || game.scene instanceof Leaderboard)) guard();
 });
 
+// Pause the music when the tab/window is hidden or closed
+const pauseAudio = () => { game.audio.ctx?.suspend(); };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseAudio(); else game.audio.ctx?.resume();
+});
+addEventListener('pagehide', pauseAudio);
+
 // Fetch the leaderboard in the background right away (not in dev scene mode)
 if (!new URLSearchParams(location.search).has('scene')) board.load();
 
