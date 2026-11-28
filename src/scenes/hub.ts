@@ -17,7 +17,7 @@ export class Hub implements Scene {
   get options() {
     const s = this.game.state;
     return [
-      { label: `Boulderhalle: ${GRADES[s.sent]}`, hint: 'Projektieren! 3 Versuche pro Tag.', go: () => new Boulder(this.game) },
+      { label: `Boulderhalle: ${GRADES[s.sent]}`, hint: '5 Versuche pro Tag, mehrere Grade!', go: () => new Boulder(this.game) },
       { label: 'Kinder-Kettlebells', hint: `${CONFIG.kid1} & ${CONFIG.kid2} stemmen: +Kraft`, go: () => new Kids(this.game) },
       { label: `${CONFIG.wife}-Hebefigur`, hint: 'Die große Hebefigur: +Ausdauer', go: () => new Julia(this.game) },
     ];

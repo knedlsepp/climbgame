@@ -90,7 +90,7 @@ export class Kids implements Scene {
     this.done = true;
     const s = this.game.state;
     const acc = this.accuracy;
-    this.gain = Math.round(3 + 12 * acc);
+    this.gain = Math.round(6 + 22 * acc);
     s.kraft = clampStat(s.kraft + this.gain);
     s.ausdauer = clampStat(s.ausdauer + Math.round(2 * acc));
     this.game.audio.play(SONGS.title);

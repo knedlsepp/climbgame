@@ -89,7 +89,7 @@ export class Julia implements Scene {
   finish() {
     const s = this.game.state;
     const ratio = this.inZone / LIFT_TIME;
-    this.gain = this.held > 0 ? Math.round(3 + 12 * ratio) : 2;
+    this.gain = this.held > 0 ? Math.round(6 + 22 * ratio) : 3;
     s.ausdauer = clampStat(s.ausdauer + this.gain);
     s.kraft = clampStat(s.kraft + (this.held > 0 ? 2 : 0));
     this.setPhase('result');

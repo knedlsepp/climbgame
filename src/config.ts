@@ -10,7 +10,7 @@ export const CONFIG = {
   /** So nennen die Kinder ihn */
   kidsCall: 'Hati',
   /** Tage Training bis zum 40er */
-  days: 16,
+  days: 7,
   /** Persönliche Nachricht im Finale */
   message: params.get('msg') ?? 'Alles Liebe zum 40er! Auf viele weitere Gipfel und Griffe.',
 };

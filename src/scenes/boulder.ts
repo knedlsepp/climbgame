@@ -15,6 +15,7 @@ const COST = [8, 10, 12, 14];
 const MOVES = [8, 10, 12, 14];
 const DYNOS = [0, 1, 1, 2];
 const SHAKE_CAP = 0.7;
+const TRIES = 5;
 const JUG_COLOR = '#4dc3ff';
 const COLOR = ['#40c057', '#fab005', '#e03131', '#343a40'];
 const WEIGHTS: Record<HoldType, number>[] = [
@@ -40,7 +41,7 @@ export class Boulder implements Scene {
   lp: P = [0, 0]; rp: P = [0, 0];
   tween: { hand: 'l' | 'r'; from: P; to: P; t: number; dur: number; idx: number } | null = null;
   grip = 0; maxGrip = 0;
-  tries = 3; tryNo = 0;
+  tries = TRIES; tryNo = 0;
   phase: Phase = 'ready';
   camY = -H + 14;
   fallY = 0; fallV = 0; fallT = 0;
@@ -52,7 +53,8 @@ export class Boulder implements Scene {
   shaking = false;
   wantShake = false;
 
-  constructor(private game: Game) {
+  constructor(private game: Game, carry?: { tries: number; tryNo: number }) {
+    if (carry) { this.tries = carry.tries; this.tryNo = carry.tryNo; }
     this.gi = game.state.sent;
     this.generate();
     this.reset();
@@ -232,7 +234,12 @@ export class Boulder implements Scene {
           const x = 40 + Math.random() * 240, y = this.camY + 20 + Math.random() * 60;
           this.fx.burst(x, y, 24, ['#ffd43b', '#ff6b6b', '#74c0fc', '#b2f2bb', '#fff'], 70);
         }
-        if (this.fallT > 1 && inp.hit('a')) this.game.finishDay();
+        if (this.fallT > 1 && inp.hit('a')) {
+          // same day: keep going on the next project with the attempts left
+          if (this.gi < 3) this.game.go(new Boulder(this.game, { tries: this.tries, tryNo: this.tryNo }));
+          else this.game.finishDay();
+        }
+        if (this.fallT > 1 && inp.hit('b')) this.game.finishDay();
         this.fallT += dt;
         break;
     }
@@ -270,8 +277,8 @@ export class Boulder implements Scene {
     this.fallT = 0;
     s.sent++;
     // sending is a workout, too
-    s.kraft = clampStat(s.kraft + 2);
-    s.ausdauer = clampStat(s.ausdauer + 2);
+    s.kraft = clampStat(s.kraft + 3);
+    s.ausdauer = clampStat(s.ausdauer + 3);
     this.game.audio.sfx('win');
   }
 
@@ -346,7 +353,7 @@ export class Boulder implements Scene {
     rect(g, 10, 10, 18, 18, '#1a1020');
     rect(g, 11, 11, 16, 16, c);
     text(g, GRADES[this.gi], 34, 10, '#fff');
-    text(g, `Vers. ${Math.max(1, this.tryNo)}/3`, 34, 21, '#cde');
+    text(g, `Vers. ${Math.max(1, this.tryNo)}/${TRIES}`, 34, 21, '#cde');
     // grip bar (vertical)
     const gx = W - 20, gy = 22, gh = 110;
     text(g, 'GRIP', W - 4, 8, '#fff', 'right');
@@ -409,7 +416,7 @@ export class Boulder implements Scene {
       text(g, `GESCHICKT! ${GRADES[this.gi]}`, W / 2, 68, '#ffd27d', 'center', 16);
       const sub = this.gi === 3 ? '8a mit 39! Legende!' : `Nächstes Projekt: ${GRADES[this.gi + 1]}`;
       text(g, sub, W / 2, 88, '#fff', 'center');
-      text(g, 'A = weiter', W / 2, 100, '#c0eb75', 'center');
+      text(g, this.gi < 3 ? 'A = weiter  B = Feierabend' : 'A = weiter', W / 2, 100, '#c0eb75', 'center');
     }
   }
 }
