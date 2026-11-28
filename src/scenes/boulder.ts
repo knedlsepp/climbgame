@@ -1,6 +1,6 @@
 import { SONGS } from '../audio';
 import { Game, Scene } from '../game';
-import { arrow, bar, G, H, LOOKS, P, panel, Particles, person, rect, text, W } from '../gfx';
+import { bar, G, H, LOOKS, P, panel, Particles, person, rect, text, W } from '../gfx';
 import { clampStat, GRADES } from '../state';
 import { gymWall } from './bg';
 
@@ -262,14 +262,48 @@ export class Boulder implements Scene {
     this.game.audio.sfx('win');
   }
 
-  drawHold(g: G, h: Hold, c: string) {
+  /** Holds are shaped like the arrow key that grabs them */
+  drawHold(g: G, h: Hold, c: string, hot = false) {
     const x = Math.round(h.x), y = Math.round(h.y);
-    const dims: Record<HoldType, [number, number]> = { jug: [10, 7], crimp: [8, 3], sloper: [11, 5], pinch: [4, 9] };
-    const [w, hh] = dims[h.type];
-    rect(g, x - w / 2 - 1, y - hh / 2 - 1, w + 2, hh + 2, '#1a1020');
-    rect(g, x - w / 2, y - hh / 2, w, hh, c);
-    rect(g, x - w / 2, y - hh / 2, w, 1, 'rgba(255,255,255,0.4)');
-    if (h.type === 'jug') rect(g, x - w / 2 + 2, y - hh / 2 + 2, w - 4, 2, 'rgba(0,0,0,0.45)');
+    const outline = hot ? '#ffffff' : '#1a1020';
+    const fill = hot ? '#ffd27d' : c;
+    if (h.key === 'dyno') {
+      // big round dyno hold marked with "A"
+      const blob = (r: number, col: string) => {
+        g.fillStyle = col;
+        for (let dy = -r; dy <= r; dy++) {
+          const w = Math.round(Math.sqrt(r * r - dy * dy));
+          g.fillRect(x - w, y + dy, 2 * w + 1, 1);
+        }
+      };
+      blob(7, outline);
+      blob(6, hot ? '#ff4d6d' : c);
+      text(g, 'A', x - 3, y - 3, hot ? '#fff' : '#1a1020', 'left', 8, null);
+      return;
+    }
+    const size: Record<HoldType, number> = { jug: 6, sloper: 5, pinch: 5, crimp: 4 };
+    const shaft: Record<HoldType, number> = { jug: 0.5, sloper: 0.6, pinch: 0.3, crimp: 0.35 };
+    const sz = size[h.type];
+    const pts = (s: number, sw: number, grow: number) => {
+      const out: [number, number][] = [];
+      const half = Math.max(1, Math.round(s * sw)) + grow;
+      for (let r = -s - grow; r <= s + grow; r++) {
+        const w = r < 0 ? s + r + grow * 2 : half;
+        for (let q = -w; q <= w; q++) {
+          let px = q, py = r;
+          if (h.key === 'left') [px, py] = [py, -px];
+          else if (h.key === 'right') [px, py] = [-py, px];
+          out.push([px, py]);
+        }
+      }
+      return out;
+    };
+    g.fillStyle = outline;
+    for (const [px, py] of pts(sz, shaft[h.type], 1)) g.fillRect(x + px, y + py, 1, 1);
+    g.fillStyle = fill;
+    for (const [px, py] of pts(sz, shaft[h.type], 0)) g.fillRect(x + px, y + py, 1, 1);
+    // little bolt in the middle
+    rect(g, x, y, 1, 1, 'rgba(0,0,0,0.5)');
   }
 
   draw(g: G) {
@@ -279,24 +313,14 @@ export class Boulder implements Scene {
     // world-space drawing
     g.save();
     g.translate(0, -Math.round(oy));
-    this.holds.forEach((h) => this.drawHold(g, h, c));
+    const showNext = (this.phase === 'climb' || this.phase === 'ready') && !this.tween;
+    const blink = Math.floor(this.t * 6) % 2 === 0;
+    this.holds.forEach((h, i) => this.drawHold(g, h, c, showNext && i === this.next && blink));
     const top = this.holds[this.holds.length - 1];
-    text(g, 'TOP', top.x, top.y - 16, '#fff', 'center');
-    // next-hold prompt
-    if ((this.phase === 'climb' || this.phase === 'ready') && !this.tween) {
+    text(g, 'TOP', top.x, top.y - 18, '#fff', 'center');
+    if (showNext && this.holds[this.next].key === 'dyno') {
       const nh = this.holds[this.next];
-      const blink = Math.floor(this.t * 6) % 2 === 0;
-      const x = nh.x, y = nh.y;
-      if (blink) {
-        g.strokeStyle = '#fff';
-        g.strokeRect(Math.round(x) - 8.5, Math.round(y) - 7.5, 17, 15);
-      }
-      const bx = nh.x < 160 ? x - 22 : x + 12;
-      rect(g, bx - 1, y - 7, 13, 13, '#1a1020');
-      rect(g, bx, y - 6, 11, 11, nh.key === 'dyno' ? '#ff4d6d' : '#ffd27d');
-      if (nh.key === 'dyno') text(g, 'A', bx + 2, y - 4, '#1a1020', 'left', 8, null);
-      else arrow(g, bx + 5, y - 1, nh.key, '#1a1020');
-      if (nh.key === 'dyno') text(g, 'DYNO!', x, y + 8, '#ff4d6d', 'center');
+      text(g, 'DYNO!', nh.x, nh.y + 10, '#ff4d6d', 'center');
     }
     // climber
     person(g, LOOKS.hero, this.body());
@@ -340,7 +364,7 @@ export class Boulder implements Scene {
       panel(g, 28, 42, 264, 92);
       text(g, `Projekt ${GRADES[this.gi]}`, W / 2, 50, '#ffd27d', 'center');
       const tips = [
-        'Pfeile wie angezeigt drücken.',
+        'Griffe sind Pfeile: drück sie!',
         'Falsche Taste kostet Grip.',
         'Am Henkel: runter = schütteln.',
         'Dyno: A im grünen Bereich.',
