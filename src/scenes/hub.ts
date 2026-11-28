@@ -48,8 +48,7 @@ export class Hub implements Scene {
     // header
     panel(g, 6, 4, W - 12, 22);
     const left = daysLeft(s);
-    text(g, `TAG ${s.day + 1}`, 14, 11, '#ffd27d');
-    text(g, left === 1 ? 'Morgen ist der 40er!' : `Noch ${left} Tage bis zum 40er`, W - 14, 11, '#fff', 'right');
+    text(g, left === 1 ? 'Morgen ist der 40er!' : `Nur noch ${left} Tage bis zum 40er`, W / 2, 11, '#ffd27d', 'center');
 
     // stats
     panel(g, 6, 30, 150, 52);
