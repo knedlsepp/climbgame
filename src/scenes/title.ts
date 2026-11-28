@@ -47,7 +47,8 @@ const pages = () => [
   `Sein großer Traum: eine 8a bouldern – und zwar noch als 39-Jähriger!`,
   `Dafür bleiben ihm nur noch ${CONFIG.days} Tage.`,
   `Zum Glück hat er die besten Trainingsgeräte der Welt: ${CONFIG.kid1}, ${CONFIG.kid2} und ${CONFIG.wife}.`,
-  `Jeder Tag zählt: Trainieren macht stark, aber nur in der Halle kommt man der 8a näher. Los geht's!`,
+  `Und du bist sein Trainer! Plane jeden Tag: Training macht stark, aber nur in der Halle kommt er der 8a näher.`,
+  `Schafft er sie rechtzeitig, kommst du in die Trainer-Bestenliste. Los geht's!`,
 ];
 
 export class Intro implements Scene {

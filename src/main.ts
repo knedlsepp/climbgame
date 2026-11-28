@@ -34,7 +34,7 @@ document.fonts.load(`8px ${FONT}`).finally(() => {
     boulder: () => new Boulder(game), kids: () => new Kids(game), julia: () => new Julia(game), finale: () => new Finale(game), hub: () => new Hub(game),
   };
   if (q.has('scene')) (window as unknown as { game: Game }).game = game;
-  if (q.has('grade')) game.state.sent = Math.min(3, Number(q.get('grade')));
+  if (q.has('grade')) game.state.sent = Math.min(q.get('scene') === 'finale' ? 4 : 3, Number(q.get('grade')));
   if (q.has('stats')) game.state.kraft = game.state.ausdauer = Number(q.get('stats'));
   game.go((scenes[q.get('scene') ?? ''] ?? (() => new Title(game)))(), true);
   let last = performance.now();

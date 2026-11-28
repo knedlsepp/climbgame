@@ -16,6 +16,7 @@ export class Input {
 
   constructor() {
     addEventListener('keydown', (e) => {
+      if (e.target instanceof HTMLInputElement) return; // typing a name
       const k = MAP[e.code];
       if (!k) return;
       e.preventDefault();

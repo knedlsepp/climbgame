@@ -23,7 +23,7 @@ export class Game {
 
   constructor(private g: G) {
     this.input.onAny = () => this.audio.unlock();
-    addEventListener('keydown', (e) => { if (e.code === 'KeyM') this.audio.toggleMute(); });
+    addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !(e.target instanceof HTMLInputElement)) this.audio.toggleMute(); });
   }
 
   go(s: Scene, instant = false) {

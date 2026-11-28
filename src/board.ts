@@ -1,89 +1,98 @@
-// Peer-to-peer leaderboard. Every browser keeps its own list in localStorage
-// and swaps it with whoever else has the game open at the same time
-// (WebRTC via Trystero, signalling over public Nostr relays).
-// There is no server, so nothing stops a determined cheater: it's for fun.
+// Trainer leaderboard stored as Nostr events on public relays.
+// No server of our own: each finished run is signed with a throwaway key and
+// published; everyone reads all entries back. Anyone could forge an entry and
+// relays may drop old data, so this is just for fun.
 import type { State } from './state';
 
 export interface Entry { id: string; name: string; score: number; days: number; attempts: number; ts: number }
 
-const KEY = 'projekt8a-board-v1';
-const MAX = 50;
+const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://relay.nostr.band'];
+const TAG = 'projekt8a-climbgame-v1';
+const KIND = 30078; // application-specific data
+const LOCAL = 'projekt8a-board-v1';
 
-function load(): Entry[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(raw) ? raw.filter(valid) : [];
-  } catch { return []; }
-}
-
-function valid(e: unknown): e is Entry {
-  const x = e as Entry;
-  return !!x && typeof x.id === 'string' && x.id.length <= 40 && typeof x.name === 'string'
-    && typeof x.score === 'number' && Number.isFinite(x.score) && x.score >= 0 && x.score <= 5000
-    && typeof x.days === 'number' && typeof x.attempts === 'number' && typeof x.ts === 'number';
-}
-
-/** Score for a finished run: earlier send and fewer attempts are better */
 export function scoreFor(s: State) {
-  const daysLeft = s.maxDays - s.day;
   const base = 1000;
-  const time = daysLeft * 150;
+  const time = (s.maxDays - s.day) * 150;
   const tries = Math.max(0, 400 - s.attempts * 20);
   return { base, time, tries, total: base + time + tries };
 }
 
+function valid(x: Partial<Entry>): x is Entry {
+  return typeof x.name === 'string' && typeof x.score === 'number' && Number.isFinite(x.score)
+    && x.score >= 0 && x.score <= 5000 && typeof x.days === 'number' && typeof x.attempts === 'number';
+}
+
 class Board {
-  entries: Entry[] = load();
-  peers = 0;
-  status: 'offline' | 'connecting' | 'online' = 'offline';
-  private send: ((data: Entry[]) => Promise<void>) | null = null;
-  private started = false;
+  private byId = new Map<string, Entry>();
+  status: 'idle' | 'loading' | 'ready' | 'offline' = 'idle';
+  mine: string | null = null;
+  private loaded = false;
 
-  get top() { return [...this.entries].sort((a, b) => b.score - a.score || a.ts - b.ts); }
-
-  merge(list: unknown) {
-    if (!Array.isArray(list)) return;
-    const byId = new Map(this.entries.map((e) => [e.id, e]));
-    for (const e of list.slice(0, MAX)) if (valid(e)) byId.set(e.id, { ...e, name: e.name.slice(0, 12) });
-    this.entries = [...byId.values()].sort((a, b) => b.score - a.score).slice(0, MAX);
-    try { localStorage.setItem(KEY, JSON.stringify(this.entries)); } catch { /* private mode */ }
-  }
-
-  add(name: string, s: State): Entry {
-    const e: Entry = {
-      id: Math.random().toString(36).slice(2) + Date.now().toString(36),
-      name: name.trim().slice(0, 12) || 'Anonym',
-      score: scoreFor(s).total, days: s.day, attempts: s.attempts, ts: Date.now(),
-    };
-    this.merge([e]);
-    this.send?.(this.entries).catch(() => {});
-    return e;
-  }
-
-  /** Connect lazily (only when someone looks at the leaderboard) */
-  async connect() {
-    if (this.started) return;
-    this.started = true;
-    this.status = 'connecting';
+  constructor() {
     try {
-      const { joinRoom } = await import('trystero');
-      const room = joinRoom({ appId: 'knedlsepp/climbgame' }, 'leaderboard-v1');
-      const [send, onMessage] = (() => {
-        const a = room.makeAction<Entry[]>('board');
-        return [a.send.bind(a), a.onMessage.bind(a)] as const;
-      })();
-      this.send = (d) => send(d);
-      onMessage((data) => this.merge(data));
-      room.onPeerJoin(({ peerId }) => {
-        this.peers = Object.keys(room.getPeers()).length;
-        this.status = 'online';
-        send(this.entries, { target: peerId }).catch(() => {});
-      });
-      room.onPeerLeave(() => { this.peers = Object.keys(room.getPeers()).length; });
-      this.status = 'online';
+      for (const e of JSON.parse(localStorage.getItem(LOCAL) ?? '[]')) if (valid(e)) this.byId.set(e.id, e);
+    } catch { /* ignore */ }
+  }
+
+  get top() { return [...this.byId.values()].sort((a, b) => b.score - a.score || a.ts - b.ts); }
+
+  private saveLocal(e: Entry) {
+    try {
+      const list = JSON.parse(localStorage.getItem(LOCAL) ?? '[]');
+      list.push(e);
+      localStorage.setItem(LOCAL, JSON.stringify(list.slice(-20)));
+    } catch { /* ignore */ }
+  }
+
+  async load() {
+    if (this.loaded) return;
+    this.loaded = true;
+    this.status = 'loading';
+    try {
+      const { SimplePool } = await import('nostr-tools/pool');
+      const pool = new SimplePool();
+      const events = await pool.querySync(RELAYS, { kinds: [KIND], '#t': [TAG], limit: 500 }, { maxWait: 4000 });
+      for (const ev of events) {
+        try {
+          const c = JSON.parse(ev.content);
+          const e = { ...c, id: ev.id, ts: ev.created_at * 1000, name: String(c.name).slice(0, 12) };
+          if (valid(e)) this.byId.set(ev.id, e);
+        } catch { /* skip junk */ }
+      }
+      this.status = 'ready';
     } catch (err) {
-      console.warn('Leaderboard offline', err);
+      console.warn('Bestenliste offline', err);
       this.status = 'offline';
+    }
+  }
+
+  async add(name: string, s: State) {
+    const content = { name: name.trim().slice(0, 12) || 'Anonym', score: scoreFor(s).total, days: s.day, attempts: s.attempts };
+    const tmpId = 'local-' + Date.now();
+    const local: Entry = { ...content, id: tmpId, ts: Date.now() };
+    this.byId.set(tmpId, local);
+    this.mine = tmpId;
+    try {
+      const { generateSecretKey, finalizeEvent } = await import('nostr-tools/pure');
+      const { SimplePool } = await import('nostr-tools/pool');
+      const ev = finalizeEvent({
+        kind: KIND,
+        created_at: Math.floor(Date.now() / 1000),
+        tags: [['d', `${TAG}:${tmpId}`], ['t', TAG]],
+        content: JSON.stringify(content),
+      }, generateSecretKey());
+      this.byId.delete(tmpId);
+      const e = { ...local, id: ev.id };
+      this.byId.set(ev.id, e);
+      this.mine = ev.id;
+      this.saveLocal(e);
+      // dev/test runs (?scene=...) never publish to the real relays
+      if (new URLSearchParams(location.search).has('scene')) return;
+      await Promise.any(new SimplePool().publish(RELAYS, ev));
+    } catch (err) {
+      console.warn('Eintrag nicht veröffentlicht', err);
+      this.saveLocal(local);
     }
   }
 }
