@@ -6,7 +6,9 @@ import { gymWall } from './bg';
 
 type HoldType = 'jug' | 'crimp' | 'sloper' | 'pinch';
 type MoveKey = 'left' | 'up' | 'right' | 'dyno';
-interface Hold { x: number; y: number; type: HoldType; key: MoveKey; top?: boolean }
+interface Hold { x: number; y: number; type: HoldType; key: MoveKey; top?: boolean; start?: boolean }
+/** only the blue jugs in the middle of the route are shake-out holds (not start or top) */
+const rest = (h: Hold) => h.type === 'jug' && !h.start && !h.top;
 
 const HF: Record<HoldType, number> = { jug: 0.4, pinch: 1, sloper: 1.2, crimp: 1.3 };
 const HOLD_NAME: Record<HoldType, string> = { jug: 'Henkel', pinch: 'Zange', sloper: 'Sloper', crimp: 'Leiste' };
@@ -66,8 +68,8 @@ export class Boulder implements Scene {
     const gi = this.gi;
     const moves = MOVES[gi];
     const h: Hold[] = [
-      { x: 150, y: -36, type: 'jug', key: 'up' },
-      { x: 170, y: -38, type: 'jug', key: 'up' },
+      { x: 150, y: -36, type: 'jug', key: 'up', start: true },
+      { x: 170, y: -38, type: 'jug', key: 'up', start: true },
     ];
     const dynos = new Set<number>();
     while (dynos.size < DYNOS[gi]) dynos.add(4 + Math.floor(Math.random() * (moves - 4)));
@@ -126,7 +128,7 @@ export class Boulder implements Scene {
     const hip: P = [sx + wob, sy + 9 + this.fallY];
     const pose = {
       hip,
-      lh: [lx + (this.shaking && this.holds[this.lh].type === 'jug' ? 0 : 0), ly + this.fallY] as P,
+      lh: [lx, ly + this.fallY] as P,
       rh: [rx, ry + this.fallY] as P,
       lf: [hip[0] - 6, hip[1] + 11] as P,
       rf: [hip[0] + 6, hip[1] + 9] as P,
@@ -134,7 +136,7 @@ export class Boulder implements Scene {
     };
     if (this.shaking) {
       // shake out the arm on the jug: drop the other hand and wiggle it
-      const onLeftJug = this.holds[this.lh].type === 'jug';
+      const onLeftJug = rest(this.holds[this.lh]);
       const free: P = [hip[0] + (onLeftJug ? 8 : -8), hip[1] - 2 + Math.round(Math.sin(this.t * 30) * 2)];
       if (onLeftJug) pose.rh = free; else pose.lh = free;
     }
@@ -177,7 +179,7 @@ export class Boulder implements Scene {
         break;
       case 'climb': {
         const lt = this.holds[this.lh].type, rt = this.holds[this.rh].type;
-        const onJug = lt === 'jug' || rt === 'jug';
+        const onJug = rest(this.holds[this.lh]) || rest(this.holds[this.rh]);
         this.wantShake = inp.down('down');
         const cap = this.maxGrip * SHAKE_CAP;
         // keep shaking while held, also once the cap is reached (no flicker at the line)
@@ -289,7 +291,7 @@ export class Boulder implements Scene {
     const x = Math.round(h.x), y = Math.round(h.y);
     const outline = hot ? '#ffffff' : '#1a1020';
     // jugs (shake-out holds) get their own colour
-    const fill = hot ? '#ffd27d' : h.type === 'jug' ? JUG_COLOR : c;
+    const fill = hot ? '#ffd27d' : rest(h) ? JUG_COLOR : c;
     if (h.key === 'dyno') {
       // big round dyno hold marked with "A"
       const blob = (r: number, col: string) => {
@@ -371,7 +373,7 @@ export class Boulder implements Scene {
     if (this.phase === 'climb') {
       const lt = this.holds[this.lh].type, rt = this.holds[this.rh].type;
       text(g, `${HOLD_NAME[lt]} / ${HOLD_NAME[rt]}`, 6, H - 22, '#fff');
-      const onJug = lt === 'jug' || rt === 'jug';
+      const onJug = rest(this.holds[this.lh]) || rest(this.holds[this.rh]);
       const full = this.grip >= this.maxGrip * SHAKE_CAP - 1e-6;
       const [hint, hc] = this.shaking && full ? ['Ausgeschüttelt (max.)', '#8fd3ff']
         : this.shaking ? ['Schüttelt aus...', '#8fd3ff']
