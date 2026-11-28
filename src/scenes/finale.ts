@@ -30,7 +30,7 @@ export class Finale implements Scene {
     if (this.page === 2) { this.placeInput(); return; }
     if (this.t > 1.5 && this.game.input.hit('a')) {
       this.game.audio.sfx('select');
-      if (this.page === 0) this.page = 1;
+      if (this.page === 0 && CONFIG.message) this.page = 1;
       else this.openInput();
     }
   }
@@ -118,17 +118,18 @@ export class Finale implements Scene {
       text(g, 'Enter / A = eintragen', W / 2, 134, '#c0eb75', 'center');
       return;
     }
-    panel(g, 10, 18, W - 20, this.page === 0 ? 92 : 80);
+    panel(g, 10, 18, W - 20, this.page === 0 ? 96 : 80);
     text(g, 'ALLES GUTE', W / 2, 26, '#ffd27d', 'center', 16, '#5a1d3a');
     text(g, `zum 40er, ${CONFIG.heroName}!`, W / 2, 46, '#fff', 'center');
     if (this.page === 0) {
       const success = s.sent >= 4;
       const best = s.sent > 0 ? GRADES[s.sent - 1] : '–';
       const line = success
-        ? `Die 8a ist gesendet – mit 39! Und das nach nur ${s.day} Tagen. Legende!`
+        ? `Die 8a ist gesendet – mit 39! Und das nach nur ${s.day === 1 ? 'einem Tag' : `${s.day} Tagen`}. Legende!`
         : `Bestes Projekt: ${best}. Die 8a wartet noch – aber mit 40 fängt das Bouldern erst richtig an!`;
       wrap(line, 34).forEach((l, i) => text(g, l, 20, 60 + i * 11, '#e0e0ff'));
-      text(g, `Kraft ${s.kraft} · Ausdauer ${s.ausdauer} · ${s.attempts} Versuche`, W / 2, 96, '#c0eb75', 'center');
+      text(g, `Kraft ${s.kraft} · Ausdauer ${s.ausdauer} · ${s.attempts} Versuche`, W / 2, 88, '#e0e0ff', 'center');
+      if (this.t > 1.5) text(g, CONFIG.message ? 'A = weiter' : 'A = in die Bestenliste', W / 2, 100, '#c0eb75', 'center');
     } else {
       wrap(CONFIG.message, 34).forEach((l, i) => text(g, l, 20, 60 + i * 11, '#fff'));
       text(g, 'A = in die Bestenliste', W / 2, 86, '#c0eb75', 'center');

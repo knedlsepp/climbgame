@@ -12,5 +12,5 @@ export const CONFIG = {
   /** Tage Training bis zum 40er */
   days: 7,
   /** Persönliche Nachricht im Finale */
-  message: params.get('msg') ?? 'Alles Liebe zum 40er! Auf viele weitere Gipfel und Griffe.',
+  message: params.get('msg') ?? '',
 };
