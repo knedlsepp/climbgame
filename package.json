@@ -1,0 +1,30 @@
+{
+  "name": "climbgame",
+  "version": "1.0.0",
+  "description": "Projekt 8a – ein 16-Bit-Bouldering-Spiel zum 40. Geburtstag",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/knedlsepp/climbgame.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/knedlsepp/climbgame/issues"
+  },
+  "homepage": "https://github.com/knedlsepp/climbgame#readme",
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "^5.3.0"
+  },
+  "private": true,
+  "type": "module"
+}
