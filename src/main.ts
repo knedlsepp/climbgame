@@ -49,6 +49,11 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', pauseAudio);
 
+// Installable app (PWA): offline cache, only on the real website
+if (import.meta.env.PROD && location.protocol === 'https:' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => { /* not critical */ });
+}
+
 // Fetch the leaderboard in the background right away (not in dev scene mode)
 if (!new URLSearchParams(location.search).has('scene')) board.load();
 

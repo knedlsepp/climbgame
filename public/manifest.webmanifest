@@ -1,0 +1,16 @@
+{
+  "name": "Projekt 8a",
+  "short_name": "Projekt 8a",
+  "description": "Countdown zum 40er",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#120c1c",
+  "theme_color": "#120c1c",
+  "lang": "de",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
