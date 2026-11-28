@@ -167,7 +167,7 @@ export class Julia implements Scene {
       const ok = this.held >= LIFT_TIME;
       const head = ok ? 'Traumhaft!' : this.dropped ? 'Uff! Gelandet.' : 'Heute nicht...';
       text(g, head, 232, 48, '#ffd27d', 'center');
-      const q = ok ? `"Niemand stellt ${CONFIG.wife} in die Ecke!"` : '"Nochmal, Schatz!"';
+      const q = ok ? '"Wie im Film, Schatz!"' : '"Nochmal, Schatz!"';
       wrap(q, 18).forEach((l, i) => text(g, l, 158, 62 + i * 11));
       text(g, `AUSDAUER +${this.gain}`, 158, 96, '#8fd3ff');
       text(g, 'A = weiter', 232, 110, '#c0eb75', 'center');
