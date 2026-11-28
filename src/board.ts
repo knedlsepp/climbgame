@@ -93,18 +93,27 @@ class Board {
     try {
       const { SimplePool } = await import('nostr-tools/pool');
       const pool = new SimplePool();
-      const [events, hides] = await Promise.all([
-        pool.querySync(RELAYS, { kinds: [KIND], '#t': [TAG], limit: 500 }, { maxWait: 4000 }),
-        pool.querySync(RELAYS, { kinds: [KIND], authors: [ADMIN_PUBKEY], '#t': [HIDE_TAG], limit: 500 }, { maxWait: 4000 }),
-      ]);
-      for (const h of hides) for (const t of h.tags) if (t[0] === 'e' && t[1]) this.hidden.add(t[1]);
-      for (const ev of events) {
-        try {
-          const c = JSON.parse(ev.content);
-          const e = { ...c, id: ev.id, ts: ev.created_at * 1000, name: String(c.name).slice(0, 12) };
-          if (valid(e)) this.byId.set(ev.id, e);
-        } catch { /* skip junk */ }
-      }
+      // Stream results: entries show up as soon as the first relay answers
+      await new Promise<void>((done) => {
+        let open = 2;
+        const fin = () => { if (--open === 0) done(); };
+        pool.subscribeManyEose(RELAYS, { kinds: [KIND], authors: [ADMIN_PUBKEY], '#t': [HIDE_TAG], limit: 500 }, {
+          maxWait: 6000,
+          onevent: (h) => { for (const t of h.tags) if (t[0] === 'e' && t[1]) this.hidden.add(t[1]); },
+          onclose: fin,
+        });
+        pool.subscribeManyEose(RELAYS, { kinds: [KIND], '#t': [TAG], limit: 500 }, {
+          maxWait: 6000,
+          onevent: (ev) => {
+            try {
+              const c = JSON.parse(ev.content);
+              const e = { ...c, id: ev.id, ts: ev.created_at * 1000, name: String(c.name).slice(0, 12) };
+              if (valid(e)) { this.byId.set(ev.id, e); this.status = 'ready'; }
+            } catch { /* skip junk */ }
+          },
+          onclose: fin,
+        });
+      });
       this.status = 'ready';
     } catch (err) {
       console.warn('Bestenliste offline', err);

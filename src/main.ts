@@ -8,6 +8,7 @@ import { Boulder } from './scenes/boulder';
 import { Julia } from './scenes/julia';
 import { Kids } from './scenes/kids';
 import { Leaderboard } from './scenes/leaderboard';
+import { board } from './board';
 import { Title } from './scenes/title';
 
 const canvas = document.getElementById('screen') as HTMLCanvasElement;
@@ -27,6 +28,9 @@ fit();
 const game = new Game(g);
 game.hub = () => new Hub(game);
 game.finale = () => new Finale(game);
+
+// Fetch the leaderboard in the background right away (not in dev scene mode)
+if (!new URLSearchParams(location.search).has('scene')) board.load();
 
 document.fonts.load(`8px ${FONT}`).finally(() => {
   // Dev shortcut: ?scene=boulder|kids|julia|finale&grade=0..3
