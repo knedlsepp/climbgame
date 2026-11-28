@@ -110,7 +110,7 @@ export class Finale implements Scene {
       panel(g, 20, 14, W - 40, 130);
       text(g, `Du hast ${CONFIG.heroName} trainiert!`, W / 2, 22, '#ffd27d', 'center');
       sc.rows.forEach(([label, v], i) => {
-        text(g, label, 40, 40 + i * 12); text(g, i === 0 ? `${v}` : `+${v}`, W - 40, 40 + i * 12, '#fff', 'right');
+        text(g, label, 40, 36 + i * 10); text(g, i === 0 ? `${v}` : `+${v}`, W - 40, 36 + i * 10, '#fff', 'right');
       });
       rect(g, 40, 76, W - 80, 1, '#fff');
       text(g, 'PUNKTE', 40, 82, '#c0eb75'); text(g, `${sc.total}`, W - 40, 82, '#c0eb75', 'right');

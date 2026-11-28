@@ -22,6 +22,7 @@ export function scoreFor(s: State) {
     rows.push(['8a gesendet', 1000]);
     rows.push([`${s.maxDays - s.day} Tage übrig`, (s.maxDays - s.day) * 150]);
     rows.push([`${s.attempts} Versuche`, Math.max(0, 400 - s.attempts * 20)]);
+    rows.push([`Grip übrig ${s.gripLeft ?? 0}%`, s.gripLeft ?? 0]);
   } else {
     rows.push([s.sent > 0 ? `Bestes Projekt ${GRADES[s.sent - 1]}` : 'Kein Projekt', s.sent * 250]);
     rows.push(['Kraft + Ausdauer', Math.round((s.kraft + s.ausdauer) / 2)]);

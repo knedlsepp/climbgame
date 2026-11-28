@@ -277,6 +277,7 @@ export class Boulder implements Scene {
     this.phase = 'top';
     this.fallT = 0;
     s.sent++;
+    if (s.sent === 4) s.gripLeft = Math.max(0, Math.min(100, Math.round(100 * this.grip / this.maxGrip)));
     // sending is a workout, too
     s.kraft = clampStat(s.kraft + 3);
     s.ausdauer = clampStat(s.ausdauer + 3);

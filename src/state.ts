@@ -9,6 +9,7 @@ export interface State {
   ausdauer: number;
   sent: number; // number of grades sent (0..4)
   attempts: number;
+  gripLeft?: number; // % grip left when the 8a was sent
 }
 
 export function newState(): State {
