@@ -36,10 +36,13 @@ export function livingRoom(g: G, t: number) {
   // window with sky
   rect(g, 208, 18, 72, 52, '#5a3a22');
   bands(g, 212, 22, 64, 44, '#7ec8e3', '#d8f3ff', 5);
+  // cloud drifts behind the glass (clipped to the window, behind the frame bars)
+  const cx = 212 + ((t * 6) % 80) - 14;
+  g.save(); g.beginPath(); g.rect(212, 22, 64, 44); g.clip();
+  rect(g, cx, 30, 14, 4, '#fff'); rect(g, cx + 3, 27, 7, 3, '#fff');
+  g.restore();
   rect(g, 243, 22, 2, 44, '#5a3a22');
   rect(g, 212, 43, 64, 2, '#5a3a22');
-  const cx = 212 + ((t * 6) % 80) - 10;
-  rect(g, cx, 30, 14, 4, '#fff'); rect(g, cx + 3, 27, 7, 3, '#fff');
   // poster of a boulder
   rect(g, 24, 20, 40, 50, '#1a1020');
   bands(g, 26, 22, 36, 46, '#457b9d', '#a8dadc', 4);
