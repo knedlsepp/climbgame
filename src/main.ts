@@ -18,7 +18,8 @@ g.imageSmoothingEnabled = false;
 function fit() {
   const wrap = document.getElementById('wrap')!;
   const s = Math.max(1, Math.min(wrap.clientWidth / W, wrap.clientHeight / H));
-  const k = s >= 2 ? Math.floor(s) : s;
+  // desktop: whole-number scale for crisp pixels; phones: use every pixel
+  const k = s >= 2 && !matchMedia("(pointer: coarse)").matches ? Math.floor(s) : s;
   canvas.style.width = `${W * k}px`;
   canvas.style.height = `${H * k}px`;
 }
