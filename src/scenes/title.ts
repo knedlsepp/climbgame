@@ -36,7 +36,7 @@ export class Title implements Scene {
     const y = 18 + Math.round(Math.sin(this.t * 2) * 2);
     text(g, 'PROJEKT', W / 2, y, '#ffd27d', 'center', 16, '#5a1d3a');
     text(g, '8a', W / 2, y + 20, '#ff4d6d', 'center', 24, '#5a1d3a');
-    text(g, 'Der Weg zur 40', W / 2, y + 50, '#fff', 'center');
+    text(g, 'Countdown zum 40er', W / 2, y + 50, '#fff', 'center');
     if (Math.floor(this.t * 2) % 2 === 0) text(g, 'Drücke A / Leertaste', W / 2, 160, '#fff', 'center');
     text(g, 'M = Ton aus', W - 4, 4, '#cdb', 'right', 8, null);
   }
