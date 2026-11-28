@@ -72,11 +72,20 @@ export class Boulder implements Scene {
       const side = i % 2 === 0 ? -1 : 1;
       const dyno = dynos.has(i) && i !== rest;
       const y = prevY - (dyno ? 28 : 13 + Math.random() * 6);
-      const x = 160 + side * (7 + Math.random() * 11) + Math.sin(i * 0.7) * 22;
+      // the same hand's previous hold decides the direction: left, straight up, or right
+      const prevX = h[i - 2].x;
+      const want = (['left', 'up', 'right'] as const)[Math.floor(Math.random() * 3)];
+      const shift = want === 'left' ? -(10 + Math.random() * 8) : want === 'right' ? 10 + Math.random() * 8 : (Math.random() - 0.5) * 4;
+      let x = prevX + shift;
+      // keep the hand on its side of the body and the route on screen
+      const other = h[i - 1].x;
+      if (side < 0) x = Math.min(x, other - 6); else x = Math.max(x, other + 6);
+      x = Math.max(110, Math.min(220, x));
+      const dx = x - prevX;
+      const key: MoveKey = Math.abs(dx) < 5 ? 'up' : dx < 0 ? 'left' : 'right';
       const last = i === 1 + moves;
       const type: HoldType = last || i === rest ? 'jug' : pick(WEIGHTS[gi]);
-      const keys: MoveKey[] = ['left', 'up', 'right'];
-      h.push({ x, y, type, key: dyno ? 'dyno' : keys[Math.floor(Math.random() * 3)], top: last });
+      h.push({ x, y, type, key: dyno ? 'dyno' : key, top: last });
       prevY = y;
     }
     this.holds = h;
