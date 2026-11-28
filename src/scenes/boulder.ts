@@ -179,10 +179,12 @@ export class Boulder implements Scene {
         const lt = this.holds[this.lh].type, rt = this.holds[this.rh].type;
         const onJug = lt === 'jug' || rt === 'jug';
         this.wantShake = inp.down('down');
-        this.shaking = this.wantShake && onJug && !this.tween && this.grip < this.maxGrip * SHAKE_CAP;
+        const cap = this.maxGrip * SHAKE_CAP;
+        // keep shaking while held, also once the cap is reached (no flicker at the line)
+        this.shaking = this.wantShake && onJug && !this.tween && this.grip <= cap + 1e-6;
         this.grip -= DRAIN[this.gi] * (HF[lt] + HF[rt]) / 2 * dt;
-        // shaking out helps, but the pump never fully goes away (max 60%)
-        if (this.shaking) this.grip = Math.min(this.maxGrip * SHAKE_CAP, this.grip + 14 * dt);
+        // shaking out helps, but the pump never fully goes away (max 70%)
+        if (this.shaking) this.grip = Math.min(cap, this.grip + 14 * dt);
         if (!this.tween && !this.shaking) {
           const nh = this.holds[this.next];
           const pressed = (['left', 'up', 'right'] as const).find((k) => inp.hit(k));
@@ -369,8 +371,9 @@ export class Boulder implements Scene {
       const lt = this.holds[this.lh].type, rt = this.holds[this.rh].type;
       text(g, `${HOLD_NAME[lt]} / ${HOLD_NAME[rt]}`, 6, H - 22, '#fff');
       const onJug = lt === 'jug' || rt === 'jug';
-      const full = this.grip >= this.maxGrip * SHAKE_CAP;
-      const [hint, hc] = this.shaking ? ['Schüttelt aus...', '#8fd3ff']
+      const full = this.grip >= this.maxGrip * SHAKE_CAP - 1e-6;
+      const [hint, hc] = this.shaking && full ? ['Ausgeschüttelt (max.)', '#8fd3ff']
+        : this.shaking ? ['Schüttelt aus...', '#8fd3ff']
         : this.wantShake && !onJug ? ['Nur am blauen Henkel!', '#ff8fa3']
         : this.wantShake && full ? ['Mehr geht nicht (Linie)', '#ff8fa3']
         : onJug && !full ? ['Runter halten = ausschütteln', '#ffd27d']
