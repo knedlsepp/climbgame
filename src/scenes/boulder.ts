@@ -172,7 +172,7 @@ export class Boulder implements Scene {
 
     switch (this.phase) {
       case 'ready':
-        if (inp.hit('a')) { this.phase = 'climb'; this.tryNo++; s.attempts++; audio.sfx('select'); }
+        if (inp.hit('a')) { this.phase = 'climb'; this.tries--; this.tryNo++; s.attempts++; audio.sfx('select'); }
         if (inp.hit('b')) this.game.go(this.game.hub());
         break;
       case 'climb': {
@@ -236,7 +236,7 @@ export class Boulder implements Scene {
         }
         if (this.fallT > 1 && inp.hit('a')) {
           // same day: keep going on the next project with the attempts left
-          if (this.gi < 3) this.game.go(new Boulder(this.game, { tries: this.tries, tryNo: this.tryNo }));
+          if (this.gi < 3 && this.tries > 0) this.game.go(new Boulder(this.game, { tries: this.tries, tryNo: this.tryNo }));
           else this.game.finishDay();
         }
         if (this.fallT > 1 && inp.hit('b')) this.game.finishDay();
@@ -265,7 +265,6 @@ export class Boulder implements Scene {
     this.phase = 'fall';
     this.tween = null;
     this.shaking = false;
-    this.tries--;
     this.fallT = 0;
     if (!this.msg) this.msg = 'Abgepumpt!';
     this.game.audio.sfx('fall');
@@ -414,9 +413,9 @@ export class Boulder implements Scene {
     if (this.phase === 'top' && this.fallT > 0.4) {
       panel(g, 40, 60, 240, 54);
       text(g, `GESCHICKT! ${GRADES[this.gi]}`, W / 2, 68, '#ffd27d', 'center', 16);
-      const sub = this.gi === 3 ? '8a mit 39! Legende!' : `Nächstes Projekt: ${GRADES[this.gi + 1]}`;
+      const sub = this.gi === 3 ? '8a mit 39! Legende!' : this.tries > 0 ? `Noch ${this.tries} Vers.: ${GRADES[this.gi + 1]}?` : `Morgen: ${GRADES[this.gi + 1]}`;
       text(g, sub, W / 2, 88, '#fff', 'center');
-      text(g, this.gi < 3 ? 'A = weiter  B = Feierabend' : 'A = weiter', W / 2, 100, '#c0eb75', 'center');
+      text(g, this.gi < 3 && this.tries > 0 ? 'A = weiter  B = Feierabend' : 'A = weiter', W / 2, 100, '#c0eb75', 'center');
     }
   }
 }
