@@ -125,7 +125,7 @@ export class Finale implements Scene {
       const success = s.sent >= 4;
       const best = s.sent > 0 ? GRADES[s.sent - 1] : '–';
       const line = success
-        ? `Er ist die 8a durchgestiegen – mit 39! Und das nach nur ${s.day} Tagen. Legende!`
+        ? `Die 8a ist gesendet – mit 39! Und das nach nur ${s.day} Tagen. Legende!`
         : `Bestes Projekt: ${best}. Die 8a wartet noch – aber mit 40 fängt das Bouldern erst richtig an!`;
       wrap(line, 34).forEach((l, i) => text(g, l, 20, 60 + i * 11, '#e0e0ff'));
       text(g, `Kraft ${s.kraft} · Ausdauer ${s.ausdauer} · ${s.attempts} Versuche`, W / 2, 96, '#c0eb75', 'center');
