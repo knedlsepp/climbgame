@@ -64,6 +64,8 @@ export class Chip {
   }
 
   play(song: Song) {
+    // same looping song already running (e.g. next grade in the gym): just keep playing
+    if (this.song === song && song.loop !== false && this.ctx) return;
     this.stop();
     this.song = song;
     if (!this.ctx) return;
