@@ -87,7 +87,13 @@ export class Intro implements Scene {
     person(g, L.luisa, stand(192, 156, L.luisa, 'wave', bob(2)));
     panel(g, 12, 10, W - 24, 70);
     const page = pages()[this.i];
-    wrap(page.slice(0, Math.floor(this.chars)), 34).forEach((l, k) => text(g, l, 22, 20 + k * 12));
+    // wrap the whole page first, then reveal it letter by letter (no jumping line breaks)
+    let left = Math.floor(this.chars);
+    wrap(page, 34).forEach((l, k) => {
+      if (left <= 0) return;
+      text(g, l.slice(0, left), 22, 20 + k * 12);
+      left -= l.length + 1;
+    });
     if (this.chars >= page.length && Math.floor(this.t * 3) % 2) arrow(g, W - 24, 72, 'down', '#ffd27d');
     text(g, 'B = überspringen', W - 4, H - 12, '#fff', 'right');
   }
