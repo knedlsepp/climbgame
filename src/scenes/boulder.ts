@@ -1,6 +1,6 @@
 import { SONGS } from '../audio';
 import { Game, Scene } from '../game';
-import { arrow, bar, G, H, LOOKS, P, panel, Particles, person, rect, text, W, wrap } from '../gfx';
+import { arrow, bar, G, H, LOOKS, P, panel, Particles, person, rect, text, W } from '../gfx';
 import { clampStat, GRADES } from '../state';
 import { gymWall } from './bg';
 
@@ -304,7 +304,7 @@ export class Boulder implements Scene {
     g.restore();
 
     // HUD: grade + tries
-    panel(g, 4, 4, 92, 30);
+    panel(g, 4, 4, 110, 30);
     rect(g, 10, 10, 18, 18, '#1a1020');
     rect(g, 11, 11, 16, 16, c);
     text(g, GRADES[this.gi], 34, 10, '#fff');
@@ -337,15 +337,16 @@ export class Boulder implements Scene {
     }
 
     if (this.phase === 'ready') {
-      panel(g, 50, 50, 220, 74);
-      text(g, `Projekt ${GRADES[this.gi]}`, W / 2, 58, '#ffd27d', 'center');
-      const tip = [
-        'Pfeiltasten wie angezeigt drücken. Falsche Taste kostet Grip.',
-        'Leisten & Sloper saugen am Grip. Am Henkel: runter halten.',
+      panel(g, 28, 42, 264, 92);
+      text(g, `Projekt ${GRADES[this.gi]}`, W / 2, 50, '#ffd27d', 'center');
+      const tips = [
+        'Pfeile wie angezeigt drücken.',
+        'Falsche Taste kostet Grip.',
+        'Am Henkel: runter = schütteln.',
+        'Dyno: A im grünen Bereich.',
       ];
-      let y = 72;
-      for (const tp of tip) for (const l of wrap(tp, 25)) { text(g, l, 60, y, '#fff'); y += 10; }
-      text(g, 'A = Los!   B = zurück', W / 2, 112, '#c0eb75', 'center');
+      tips.forEach((tp, i) => text(g, tp, 38, 64 + i * 12, '#fff'));
+      text(g, 'A = Los!   B = zurück', W / 2, 116, '#c0eb75', 'center');
     }
     if (this.phase === 'fall' && this.fallT > 0.6) {
       panel(g, 50, 56, 220, 52);
