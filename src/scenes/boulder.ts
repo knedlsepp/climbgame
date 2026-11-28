@@ -15,6 +15,7 @@ const COST = [8, 10, 12, 14];
 const MOVES = [8, 10, 12, 14];
 const DYNOS = [0, 1, 1, 2];
 const SHAKE_CAP = 0.7;
+const JUG_COLOR = '#4dc3ff';
 const COLOR = ['#40c057', '#fab005', '#e03131', '#343a40'];
 const WEIGHTS: Record<HoldType, number>[] = [
   { jug: 5, pinch: 3, sloper: 1, crimp: 1 },
@@ -278,7 +279,8 @@ export class Boulder implements Scene {
   drawHold(g: G, h: Hold, c: string, hot = false) {
     const x = Math.round(h.x), y = Math.round(h.y);
     const outline = hot ? '#ffffff' : '#1a1020';
-    const fill = hot ? '#ffd27d' : c;
+    // jugs (shake-out holds) get their own colour
+    const fill = hot ? '#ffd27d' : h.type === 'jug' ? JUG_COLOR : c;
     if (h.key === 'dyno') {
       // big round dyno hold marked with "A"
       const blob = (r: number, col: string) => {
@@ -362,7 +364,7 @@ export class Boulder implements Scene {
       const onJug = lt === 'jug' || rt === 'jug';
       const full = this.grip >= this.maxGrip * SHAKE_CAP;
       const [hint, hc] = this.shaking ? ['Schüttelt aus...', '#8fd3ff']
-        : this.wantShake && !onJug ? ['Nur am Henkel schütteln!', '#ff8fa3']
+        : this.wantShake && !onJug ? ['Nur am blauen Henkel!', '#ff8fa3']
         : this.wantShake && full ? ['Mehr geht nicht (Linie)', '#ff8fa3']
         : onJug && !full ? ['Runter halten = ausschütteln', '#ffd27d']
         : ['Pfeil-Griff = nächster Zug', '#ffd27d'];
@@ -385,7 +387,7 @@ export class Boulder implements Scene {
       const tips = [
         'Griffe sind Pfeile: drück sie!',
         'Falsche Taste kostet Grip.',
-        'Henkel: runter = schütteln.',
+        'Blaue Henkel: runter=schütteln',
         'Dyno: A im grünen Bereich.',
       ];
       tips.forEach((tp, i) => text(g, tp, 38, 64 + i * 12, '#fff'));
