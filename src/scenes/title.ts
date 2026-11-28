@@ -52,25 +52,27 @@ const pages = () => [
   `${CONFIG.heroName} wird bald 40.`,
   `Sein großer Traum: eine 8a bouldern – und zwar noch als 39-Jähriger!`,
   `Dafür bleiben ihm nur noch ${CONFIG.days} Tage.`,
-  `Zum Glück hat er die besten Trainingsgeräte der Welt: ${CONFIG.kid1}, ${CONFIG.kid2} und ${CONFIG.wife}.`,
+  `Zum Glück hat er die besten Trainingspartner der Welt: ${CONFIG.kid1}, ${CONFIG.kid2} und ${CONFIG.wife}.`,
   `Und du bist sein Trainer! Plane jeden Tag: Training macht stark, aber nur in der Halle kommt er der 8a näher.`,
   `Schafft er sie rechtzeitig, kommst du in die Trainer-Bestenliste. Los geht's!`,
 ];
 
 export class Intro implements Scene {
   i = 0;
+  done = false;
   chars = 0;
   t = 0;
   constructor(private game: Game) {}
   update(dt: number) {
     this.t += dt;
     this.chars += dt * 40;
+    if (this.done) return;
     const page = pages()[this.i];
-    if (this.game.input.hit('b')) { this.game.go(this.game.hub()); return; }
+    if (this.game.input.hit('b')) { this.done = true; this.game.go(this.game.hub()); return; }
     if (this.game.input.hit('a')) {
       if (this.chars < page.length) this.chars = page.length;
-      else if (++this.i >= pages().length) this.game.go(this.game.hub());
-      else { this.chars = 0; this.game.audio.sfx('blip'); }
+      else if (this.i + 1 >= pages().length) { this.done = true; this.game.go(this.game.hub()); }
+      else { this.i++; this.chars = 0; this.game.audio.sfx('blip'); }
     }
   }
   draw(g: G) {

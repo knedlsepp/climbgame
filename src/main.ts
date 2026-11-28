@@ -42,7 +42,7 @@ document.fonts.load(`8px ${FONT}`).finally(() => {
   const loop = (t: number) => {
     const dt = Math.min(0.05, (t - last) / 1000);
     last = t;
-    game.frame(dt);
+    try { game.frame(dt); } catch (e) { console.error(e); }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
