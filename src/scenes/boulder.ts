@@ -10,10 +10,10 @@ interface Hold { x: number; y: number; type: HoldType; key: MoveKey; top?: boole
 
 const HF: Record<HoldType, number> = { jug: 0.4, pinch: 1, sloper: 1.2, crimp: 1.3 };
 const HOLD_NAME: Record<HoldType, string> = { jug: 'Henkel', pinch: 'Zange', sloper: 'Sloper', crimp: 'Leiste' };
-const DRAIN = [4, 4.5, 5, 5.5];
-const COST = [7, 8, 9.5, 14];
-const MOVES = [8, 10, 12, 14];
-const DYNOS = [0, 1, 1, 2];
+const DRAIN = [4.5, 5, 5, 5.5];
+const COST = [8, 9, 9.5, 14];
+const MOVES = [9, 11, 12, 14];
+const DYNOS = [1, 1, 1, 2];
 const SHAKE_CAP = 0.7;
 const TRIES = 5;
 const JUG_COLOR = '#4dc3ff';
