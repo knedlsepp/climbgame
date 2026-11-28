@@ -163,7 +163,7 @@ export class Kids implements Scene {
       text(g, `Treffer: ${Math.round(acc * 100)}%`, 30, 64);
       text(g, `Beste Combo: ${this.best}`, 30, 76);
       text(g, `KRAFT +${this.gain}`, 30, 90, '#ff8fa3');
-      const q = acc > 0.8 ? `"Nochmal, ${CONFIG.heroName}!"` : acc > 0.5 ? '"Hihi, kitzelt!"' : '"Du wackelst!"';
+      const q = acc > 0.8 ? `"Nochmal, ${CONFIG.kidsCall}!"` : acc > 0.5 ? '"Hihi, kitzelt!"' : `"${CONFIG.kidsCall} wackelt!"`;
       text(g, q, 105, 104, '#fff', 'center');
       text(g, 'A = weiter', 105, 116, '#c0eb75', 'center');
     }
