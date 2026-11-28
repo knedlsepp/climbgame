@@ -9,9 +9,10 @@ const BPM = 110;
 const BEAT = 60 / BPM;
 const START_BEAT = 8;
 const CHART = [
+  // every arrow sits on a sound: beats (drums) or the melody's eighth notes (bars 9-10)
   'L.R.L.R.', 'L.R.L.R.', 'L.L.R.R.', 'L.R.L...',
-  'R.L.R.L.', 'L.L.R.R.', 'LR..LR..', 'L.R.L...',
-  'L.RLR.L.', 'R.LRL.R.', 'LRLR..LR', 'L.R.L...',
+  'R.L.R.L.', 'L.L.R.R.', 'L.R.R.L.', 'L.R.L...',
+  'LRL.R.L.', 'RLR.L.R.', 'R.L.R.L.', 'L.R.L...',
 ];
 const TRAVEL = 1.4;
 const HIT_Y = 150;
