@@ -2,9 +2,9 @@
 // No server of our own: each finished run is signed with a throwaway key and
 // published; everyone reads all entries back. Anyone could forge an entry and
 // relays may drop old data, so this is just for fun.
-import type { State } from './state';
+import { GRADES, type State } from './state';
 
-export interface Entry { id: string; name: string; score: number; days: number; attempts: number; ts: number }
+export interface Entry { id: string; name: string; score: number; days: number; attempts: number; ts: number; grade?: string }
 
 const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://relay.nostr.band'];
 const TAG = 'projekt8a-climbgame-v1';
@@ -15,12 +15,21 @@ const HIDE_TAG = TAG + '-hide';
 const ADMIN_PUBKEY = 'ff3d257e331667158d31091fea60fb4212a69cb4ad49876c3ecc050c212761c6';
 const ADMIN_STORE = 'projekt8a-admin';
 
+/** Score: a sent 8a always beats any run without it (max 7c run = 849 < 1000) */
 export function scoreFor(s: State) {
-  const base = 1000;
-  const time = (s.maxDays - s.day) * 150;
-  const tries = Math.max(0, 400 - s.attempts * 20);
-  return { base, time, tries, total: base + time + tries };
+  const rows: [string, number][] = [];
+  if (s.sent >= 4) {
+    rows.push(['8a gesendet', 1000]);
+    rows.push([`${s.maxDays - s.day} Tage übrig`, (s.maxDays - s.day) * 150]);
+    rows.push([`${s.attempts} Versuche`, Math.max(0, 400 - s.attempts * 20)]);
+  } else {
+    rows.push([s.sent > 0 ? `Bestes Projekt ${GRADES[s.sent - 1]}` : 'Kein Projekt', s.sent * 250]);
+    rows.push(['Kraft + Ausdauer', Math.round((s.kraft + s.ausdauer) / 2)]);
+  }
+  return { rows, total: rows.reduce((a, r) => a + r[1], 0) };
 }
+
+export const gradeFor = (s: State) => (s.sent > 0 ? GRADES[s.sent - 1] : '–');
 
 function valid(x: Partial<Entry>): x is Entry {
   return typeof x.name === 'string' && typeof x.score === 'number' && Number.isFinite(x.score)
@@ -107,7 +116,7 @@ class Board {
           onevent: (ev) => {
             try {
               const c = JSON.parse(ev.content);
-              const e = { ...c, id: ev.id, ts: ev.created_at * 1000, name: String(c.name).slice(0, 12) };
+              const e = { ...c, id: ev.id, ts: ev.created_at * 1000, name: String(c.name).slice(0, 12), grade: [...GRADES, '–'].includes(c.grade) ? c.grade : undefined };
               if (valid(e)) { this.byId.set(ev.id, e); this.status = 'ready'; }
             } catch { /* skip junk */ }
           },
@@ -122,7 +131,7 @@ class Board {
   }
 
   async add(name: string, s: State) {
-    const content = { name: name.trim().slice(0, 12) || 'Anonym', score: scoreFor(s).total, days: s.day, attempts: s.attempts };
+    const content = { name: name.trim().slice(0, 12) || 'Anonym', score: scoreFor(s).total, days: s.day, attempts: s.attempts, grade: gradeFor(s) };
     const tmpId = 'local-' + Date.now();
     const local: Entry = { ...content, id: tmpId, ts: Date.now() };
     this.byId.set(tmpId, local);

@@ -46,6 +46,7 @@ export class Leaderboard implements Scene {
       if (i === this.sel && all.length > ROWS || (board.isAdmin && i === this.sel)) arrow(g, 26, y + 3, 'right', '#ffd27d');
       text(g, `${i + 1}.`, 56, y, c, 'right');
       text(g, e.name, 62, y, c);
+      text(g, e.grade ?? (e.score >= 1000 ? '8a' : ''), 214, y, c, 'center');
       text(g, `${e.score}`, W - 28, y, c, 'right');
     });
     const st = board.status === 'loading' || board.status === 'idle' ? 'Lade Bestenliste...'

@@ -31,7 +31,7 @@ export class Finale implements Scene {
     if (this.t > 1.5 && this.game.input.hit('a')) {
       this.game.audio.sfx('select');
       if (this.page === 0) this.page = 1;
-      else if (this.success) this.openInput(); else this.game.go(new Leaderboard(this.game));
+      else this.openInput();
     }
   }
 
@@ -109,9 +109,9 @@ export class Finale implements Scene {
       const sc = scoreFor(s);
       panel(g, 20, 14, W - 40, 130);
       text(g, `Du hast ${CONFIG.heroName} trainiert!`, W / 2, 22, '#ffd27d', 'center');
-      text(g, `Basis`, 40, 40); text(g, `${sc.base}`, W - 40, 40, '#fff', 'right');
-      text(g, `${s.maxDays - s.day} Tage übrig`, 40, 52); text(g, `+${sc.time}`, W - 40, 52, '#fff', 'right');
-      text(g, `${s.attempts} Versuche`, 40, 64); text(g, `+${sc.tries}`, W - 40, 64, '#fff', 'right');
+      sc.rows.forEach(([label, v], i) => {
+        text(g, label, 40, 40 + i * 12); text(g, i === 0 ? `${v}` : `+${v}`, W - 40, 40 + i * 12, '#fff', 'right');
+      });
       rect(g, 40, 76, W - 80, 1, '#fff');
       text(g, 'PUNKTE', 40, 82, '#c0eb75'); text(g, `${sc.total}`, W - 40, 82, '#c0eb75', 'right');
       text(g, 'Dein Name für die Bestenliste:', W / 2, 102, '#fff', 'center');
@@ -131,7 +131,7 @@ export class Finale implements Scene {
       text(g, `Kraft ${s.kraft} · Ausdauer ${s.ausdauer} · ${s.attempts} Versuche`, W / 2, 96, '#c0eb75', 'center');
     } else {
       wrap(CONFIG.message, 34).forEach((l, i) => text(g, l, 20, 60 + i * 11, '#fff'));
-      text(g, this.success ? 'A = in die Bestenliste' : 'A = Bestenliste', W / 2, 86, '#c0eb75', 'center');
+      text(g, 'A = in die Bestenliste', W / 2, 86, '#c0eb75', 'center');
     }
   }
 }
