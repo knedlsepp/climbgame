@@ -118,18 +118,21 @@ export class Finale implements Scene {
       text(g, 'Enter / A = eintragen', W / 2, 134, '#c0eb75', 'center');
       return;
     }
-    panel(g, 10, 18, W - 20, this.page === 0 ? 96 : 80);
+    const s0 = this.game.state;
+    const best = s0.sent > 0 ? GRADES[s0.sent - 1] : '';
+    const line0 = s0.sent >= 4
+      ? `Die 8a ist gesendet – mit 39! Und das nach nur ${s0.day === 1 ? 'einem Tag' : `${s0.day} Tagen`}. Legende!`
+      : `${best ? `Bestes Projekt: ${best}. ` : ''}Die 8a wartet noch – aber mit 40 fängt das Bouldern erst richtig an!`;
+    const lines0 = wrap(line0, 34);
+    // panel grows with the text so nothing overlaps
+    const statsY = 60 + lines0.length * 11 + 3;
+    panel(g, 10, 18, W - 20, this.page === 0 ? statsY + 24 - 18 : 80);
     text(g, 'ALLES GUTE', W / 2, 26, '#ffd27d', 'center', 16, '#5a1d3a');
     text(g, `zum 40er, ${CONFIG.heroName}!`, W / 2, 46, '#fff', 'center');
     if (this.page === 0) {
-      const success = s.sent >= 4;
-      const best = s.sent > 0 ? GRADES[s.sent - 1] : '–';
-      const line = success
-        ? `Die 8a ist gesendet – mit 39! Und das nach nur ${s.day === 1 ? 'einem Tag' : `${s.day} Tagen`}. Legende!`
-        : `Bestes Projekt: ${best}. Die 8a wartet noch – aber mit 40 fängt das Bouldern erst richtig an!`;
-      wrap(line, 34).forEach((l, i) => text(g, l, 20, 60 + i * 11, '#e0e0ff'));
-      text(g, `Kraft ${s.kraft} · Ausdauer ${s.ausdauer} · ${s.attempts} Versuche`, W / 2, 88, '#e0e0ff', 'center');
-      if (this.t > 1.5) text(g, CONFIG.message ? 'A = weiter' : 'A = in die Bestenliste', W / 2, 100, '#c0eb75', 'center');
+      lines0.forEach((l, i) => text(g, l, 20, 60 + i * 11, '#e0e0ff'));
+      text(g, `Kraft ${s.kraft} · Ausdauer ${s.ausdauer} · ${s.attempts} Versuche`, W / 2, statsY, '#e0e0ff', 'center');
+      if (this.t > 1.5) text(g, CONFIG.message ? 'A = weiter' : 'A = in die Bestenliste', W / 2, statsY + 12, '#c0eb75', 'center');
     } else {
       wrap(CONFIG.message, 34).forEach((l, i) => text(g, l, 20, 60 + i * 11, '#fff'));
       text(g, 'A = in die Bestenliste', W / 2, 86, '#c0eb75', 'center');
