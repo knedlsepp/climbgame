@@ -18,8 +18,8 @@ export class Hub implements Scene {
     const s = this.game.state;
     return [
       { label: `Boulderhalle: ${GRADES[s.sent]}`, hint: '5 Versuche pro Tag, mehrere Grade!', go: () => new Boulder(this.game) },
-      { label: 'Kinder-Kettlebells', hint: `${CONFIG.kid1} & ${CONFIG.kid2} stemmen: +Kraft`, go: () => new Kids(this.game) },
-      { label: `${CONFIG.wife}-Hebefigur`, hint: 'Die große Hebefigur: +Ausdauer', go: () => new Julia(this.game) },
+      { label: 'Kinder-Kettlebells', hint: 'Kraft: Züge kosten weniger Grip', go: () => new Kids(this.game) },
+      { label: `${CONFIG.wife}-Hebefigur`, hint: 'Ausdauer: größerer Grip-Tank', go: () => new Julia(this.game) },
     ];
   }
 

@@ -10,8 +10,8 @@ interface Hold { x: number; y: number; type: HoldType; key: MoveKey; top?: boole
 
 const HF: Record<HoldType, number> = { jug: 0.4, pinch: 1, sloper: 1.2, crimp: 1.3 };
 const HOLD_NAME: Record<HoldType, string> = { jug: 'Henkel', pinch: 'Zange', sloper: 'Sloper', crimp: 'Leiste' };
-const DRAIN = [2.5, 3.5, 4.5, 5.5];
-const COST = [8, 10, 12, 14];
+const DRAIN = [4, 4.5, 5, 5.5];
+const COST = [7, 8, 9.5, 14];
 const MOVES = [8, 10, 12, 14];
 const DYNOS = [0, 1, 1, 2];
 const SHAKE_CAP = 0.7;
@@ -111,7 +111,7 @@ export class Boulder implements Scene {
 
   get next() { return Math.max(this.lh, this.rh) + 1; }
   get moveCost() { return Math.max(2, COST[this.gi] - this.game.state.kraft * 0.15); }
-  get dynoWindow() { return 0.24 + this.game.state.kraft / 400; }
+  get dynoWindow() { return 0.18 + this.game.state.kraft / 450; }
 
   body() {
     let [lx, ly] = this.lp, [rx, ry] = this.rp;
@@ -250,7 +250,7 @@ export class Boulder implements Scene {
     return -(base.hip[1] - this.fallY) - 18;
   }
 
-  dynoPos() { const p = (this.dynoT / 0.9) % 2; return p < 1 ? p : 2 - p; }
+  dynoPos() { const p = (this.dynoT / 0.75) % 2; return p < 1 ? p : 2 - p; }
 
   move(dur: number, costMul: number) {
     const idx = this.next;
@@ -354,7 +354,8 @@ export class Boulder implements Scene {
     text(g, GRADES[this.gi], 34, 10, '#fff');
     text(g, `Vers. ${Math.max(1, this.tryNo)}/${TRIES}`, 34, 21, '#cde');
     // grip bar (vertical)
-    const gx = W - 20, gy = 22, gh = 110;
+    // the tank grows with Ausdauer: bar height is proportional to max grip
+    const gh = Math.round(110 * this.maxGrip / 160), gx = W - 20, gy = 22 + 110 - gh;
     text(g, 'GRIP', W - 4, 8, '#fff', 'right');
     rect(g, gx - 1, gy - 1, 14, gh + 2, '#1a1020');
     rect(g, gx, gy, 12, gh, '#3a2a40');
