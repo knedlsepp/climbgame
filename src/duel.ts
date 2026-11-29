@@ -3,7 +3,7 @@
 import { SONGS } from './audio';
 import { Game, Scene } from './game';
 import { G, H, panel, rect, text, W } from './gfx';
-import { lobby, Msg, storedName } from './net';
+import { lobby, Msg, records, storedName } from './net';
 import { livingRoom } from './scenes/bg';
 import { Boulder, Snap } from './scenes/boulder';
 import { GRADES } from './state';
@@ -217,11 +217,14 @@ export class DuelLobby implements Scene {
       return;
     }
     text(g, 'Gegner:', 34, 54, '#8fd3ff');
+    text(g, 'Bilanz', W - 34, 54, '#8fd3ff', 'right');
     ids.slice(0, 4).forEach((id, i) => {
       const y = 66 + i * 11;
       const on = i === this.sel;
       if (on) text(g, '>', 40, y, '#ffd27d');
       text(g, lobby.peers.get(id) ?? '?', 52, y, on ? '#ffd27d' : '#fff');
+      const rc = lobby.rec(id);
+      if (rc) text(g, `${rc.w}:${rc.l}`, W - 34, y, '#8fd3ff', 'right');
     });
     text(g, 'Grad:', 34, 114, '#8fd3ff');
     rect(g, 82, 112, 10, 10, '#1a1020');
@@ -267,7 +270,9 @@ export class ChallengePrompt implements Scene {
     rect(g, W / 2 - 34, 86, 10, 10, '#1a1020');
     rect(g, W / 2 - 33, 87, 8, 8, GRADE_COLOR[this.grade]);
     text(g, `Grad ${GRADES[this.grade]}`, W / 2 - 18, 88, '#fff');
-    text(g, 'A = annehmen  B = nein', W / 2, 112, '#c0eb75', 'center');
+    const rc = lobby.rec(this.from);
+    if (rc) text(g, `Bilanz: ${rc.w}:${rc.l}`, W / 2, 100, '#8fd3ff', 'center');
+    text(g, 'A = annehmen  B = nein', W / 2, 114, '#c0eb75', 'center');
   }
 }
 
@@ -314,6 +319,8 @@ export class Duel implements Scene {
 
   finish(r: 'win' | 'lose' | 'forfeit') {
     this.result = r;
+    // only real races count for the head-to-head record
+    if (r !== 'forfeit') records.add(lobby.pids.get(this.peer), this.oppName, r === 'win');
     this.phase = 'done';
     this.t = 0;
     this.game.audio.sfx(r === 'lose' ? 'fall' : 'win');
@@ -370,6 +377,11 @@ export class Duel implements Scene {
     };
     tag(0, lobby.name, this.me, true);
     tag(W / 2, this.oppName, this.opp, false);
+    const rc = lobby.rec(this.peer);
+    if (rc) {
+      text(g, `${rc.w}`, W / 2 - 16, 19, '#ffd27d', 'right');
+      text(g, `${rc.l}`, W / 2 + 16, 19, '#ff8fa3');
+    }
     rect(g, W / 2 - 12, 18, 24, 10, '#1a1020');
     rect(g, W / 2 - 11, 19, 22, 8, GRADE_COLOR[this.grade]);
     text(g, GRADES[this.grade], W / 2, 19, '#fff', 'center');
@@ -391,7 +403,9 @@ export class Duel implements Scene {
         : this.result === 'lose' ? `${this.oppName}: ${this.oppTime!.toFixed(1)}s`
         : 'Kampflos.';
       text(g, line, W / 2, 80, '#fff', 'center');
+      const rc2 = lobby.rec(this.peer);
       if (this.info) text(g, this.info, W / 2, 94, '#ff8fa3', 'center');
+      else if (rc2) text(g, `Bilanz gegen ${this.oppName}: ${rc2.w}:${rc2.l}`, W / 2, 94, '#8fd3ff', 'center');
       const waiting = duelManager?.pending && !this.gone;
       text(g, waiting ? `Warte auf ${this.oppName}...` : this.gone ? 'B = zurück' : 'A = Revanche  B = zurück', W / 2, 112, '#c0eb75', 'center');
     }

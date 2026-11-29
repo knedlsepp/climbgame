@@ -16,7 +16,39 @@ export function storeName(n: string) {
   try { localStorage.setItem(NAME_KEY, n); } catch { /* ignore */ }
 }
 
+const PID_KEY = 'projekt8a-pid';
+const REC_KEY = 'projekt8a-duels';
+/** stable id of this player across sessions (peer ids change every time) */
+function myPid(): string {
+  try {
+    let id = localStorage.getItem(PID_KEY);
+    if (!id) { id = Math.random().toString(36).slice(2, 12); localStorage.setItem(PID_KEY, id); }
+    return id;
+  } catch { return Math.random().toString(36).slice(2, 12); }
+}
+
+export interface DuelRecord { name: string; w: number; l: number }
+/** head-to-head record against each opponent, kept on this device */
+export const records = {
+  all(): { [pid: string]: DuelRecord } {
+    try { return JSON.parse(localStorage.getItem(REC_KEY) ?? '{}'); } catch { return {}; }
+  },
+  get(pid: string | undefined): DuelRecord | null { return pid ? this.all()[pid] ?? null : null; },
+  add(pid: string | undefined, name: string, won: boolean) {
+    if (!pid) return;
+    const all = this.all();
+    const r = all[pid] ?? { name, w: 0, l: 0 };
+    r.name = name;
+    if (won) r.w++; else r.l++;
+    all[pid] = r;
+    try { localStorage.setItem(REC_KEY, JSON.stringify(all)); } catch { /* ignore */ }
+  },
+};
+
 export class Lobby {
+  pid = myPid();
+  /** peerId -> stable player id */
+  pids = new Map<string, string>();
   /** peerId -> display name */
   peers = new Map<string, string>();
   name = storedName() ?? `Gast ${10 + Math.floor(Math.random() * 90)}`;
@@ -31,22 +63,27 @@ export class Lobby {
   setName(n: string) {
     this.name = n.trim().slice(0, 12) || this.name;
     storeName(this.name);
-    this.send({ t: 'hi', name: this.name });
+    this.send(this.hi());
   }
+
+  hi(): Msg { return { t: 'hi', name: this.name, pid: this.pid }; }
+  /** my win/loss record against this peer */
+  rec(peer: string) { return records.get(this.pids.get(peer)); }
 
   private got(m: Msg, from: string) {
     if (!m || typeof m.t !== 'string') return;
     if (m.t === 'hi') {
       const known = this.peers.has(from);
       this.peers.set(from, String(m.name ?? 'Gast').slice(0, 12));
-      if (!known) { this.send({ t: 'hi', name: this.name }, from); this.onJoin(from); }
+      if (typeof m.pid === 'string') this.pids.set(from, m.pid.slice(0, 16));
+      if (!known) { this.send(this.hi(), from); this.onJoin(from); }
       return;
     }
     if (!this.peers.has(from)) return;
     this.onMsg(m, from);
   }
   private gone(id: string) {
-    if (this.peers.delete(id)) this.onLeave(id);
+    if (this.peers.delete(id)) { this.onLeave(id); this.pids.delete(id); }
   }
 
   async start() {
@@ -60,7 +97,7 @@ export class Lobby {
       const act = room.makeAction<any>('msg');
       this.sendRaw = (m, to) => { act.send(m, to ? { target: to } : undefined).catch(() => {}); };
       act.onMessage((m: Msg, ctx: { peerId: string }) => this.got(m, ctx.peerId));
-      room.onPeerJoin(({ peerId }) => this.sendRaw({ t: 'hi', name: this.name }, peerId));
+      room.onPeerJoin(({ peerId }) => this.sendRaw(this.hi(), peerId));
       room.onPeerLeave(({ peerId }) => this.gone(peerId));
       addEventListener('pagehide', () => { room.leave(); });
       this.status = 'on';
@@ -82,7 +119,7 @@ export class Lobby {
     };
     addEventListener('pagehide', () => bc.postMessage({ from: id, m: { t: 'bye!' } }));
     this.status = 'on';
-    this.sendRaw({ t: 'hi', name: this.name });
+    this.sendRaw(this.hi());
   }
 }
 
