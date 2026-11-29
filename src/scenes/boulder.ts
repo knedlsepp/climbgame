@@ -1,6 +1,6 @@
 import { SONGS } from '../audio';
 import { Game, Scene } from '../game';
-import { bar, G, H, LOOKS, P, panel, Particles, person, rect, text, W } from '../gfx';
+import { bar, G, H, Look, LOOKS, P, panel, Particles, person, rect, text, W } from '../gfx';
 import { clampStat, GRADES } from '../state';
 import { gymWall } from './bg';
 
@@ -27,14 +27,28 @@ const WEIGHTS: Record<HoldType, number>[] = [
   { jug: 0.5, pinch: 2.5, sloper: 3, crimp: 4 },
 ];
 
-function pick(w: Record<HoldType, number>): HoldType {
+function pick(w: Record<HoldType, number>, rnd: () => number): HoldType {
   const total = Object.values(w).reduce((a, b) => a + b, 0);
-  let r = Math.random() * total;
+  let r = rnd() * total;
   for (const [k, v] of Object.entries(w)) if ((r -= v) <= 0) return k as HoldType;
   return 'jug';
 }
 
 type Phase = 'ready' | 'climb' | 'dyno' | 'fall' | 'top';
+
+/** Duel mode: same seeded route for both players, fixed stats, no tries/days */
+export interface DuelOpts { seed: number; grade: number; ghost?: boolean; onTop?: () => void }
+export interface Snap { lh: number; rh: number; lp: P; rp: P; g: number; m: number; ph: Phase; fy: number; sh: boolean }
+const DUEL_STAT = 45;
+const RIVAL: Look = { ...LOOKS.hero, shirt: '#e76f51', hair: '#2b2b2b', beard: undefined, shoes: '#2a9d8f' };
+function mulberry32(a: number) {
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 export class Boulder implements Scene {
   gi: number;
@@ -55,9 +69,12 @@ export class Boulder implements Scene {
   shaking = false;
   wantShake = false;
 
-  constructor(private game: Game, carry?: { tries: number; tryNo: number }) {
+  rnd: () => number = Math.random;
+  tgt: Snap | null = null;
+  constructor(private game: Game, carry?: { tries: number; tryNo: number } | null, public duel?: DuelOpts) {
     if (carry) { this.tries = carry.tries; this.tryNo = carry.tryNo; }
-    this.gi = game.state.sent;
+    this.gi = duel ? duel.grade : game.state.sent;
+    if (duel) this.rnd = mulberry32(duel.seed);
     this.generate();
     this.reset();
   }
@@ -72,28 +89,28 @@ export class Boulder implements Scene {
       { x: 170, y: -38, type: 'jug', key: 'up', start: true },
     ];
     const dynos = new Set<number>();
-    while (dynos.size < DYNOS[gi]) dynos.add(4 + Math.floor(Math.random() * (moves - 4)));
+    while (dynos.size < DYNOS[gi]) dynos.add(4 + Math.floor(this.rnd() * (moves - 4)));
     const rest = 2 + Math.floor(moves / 2);
     let prevY = -38;
     let lastKey: MoveKey = 'up';
     for (let i = 2; i < 2 + moves; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const dyno = dynos.has(i) && i !== rest;
-      const y = prevY - (dyno ? 28 : 13 + Math.random() * 6);
+      const y = prevY - (dyno ? 28 : 13 + this.rnd() * 6);
       // the same hand's previous hold decides the direction: left, straight up, or right
       const prevX = h[i - 2].x;
       const other = h[i - 1].x;
       // keep the hand on its side of the body and the route on screen
       const place = (want: MoveKey) => {
-        const shift = want === 'left' ? -(10 + Math.random() * 8) : want === 'right' ? 10 + Math.random() * 8 : (Math.random() - 0.5) * 4;
+        const shift = want === 'left' ? -(10 + this.rnd() * 8) : want === 'right' ? 10 + this.rnd() * 8 : (this.rnd() - 0.5) * 4;
         let x = prevX + shift;
         if (side < 0) x = Math.min(x, other - 6); else x = Math.max(x, other + 6);
         return Math.max(110, Math.min(220, x));
       };
       const keyOf = (x: number): MoveKey => (Math.abs(x - prevX) < 5 ? 'up' : x < prevX ? 'left' : 'right');
       // straight-up moves are the easy ones: at most one in a row, and rarer on harder grades
-      const upOk = lastKey !== 'up' && Math.random() < [0.4, 0.35, 0.3, 0.2][gi];
-      const sides: MoveKey[] = Math.random() < 0.5 ? ['left', 'right'] : ['right', 'left'];
+      const upOk = lastKey !== 'up' && this.rnd() < [0.4, 0.35, 0.3, 0.2][gi];
+      const sides: MoveKey[] = this.rnd() < 0.5 ? ['left', 'right'] : ['right', 'left'];
       let x = place(upOk ? 'up' : sides[0]);
       if (!upOk && keyOf(x) === 'up') x = place(sides[1]);
       if (!upOk && keyOf(x) === 'up') x = prevX + (side < 0 ? -12 : 12); // last resort: step outwards
@@ -101,7 +118,7 @@ export class Boulder implements Scene {
       const key = keyOf(x);
       lastKey = key;
       const last = i === 1 + moves;
-      const type: HoldType = last || i === rest ? 'jug' : pick(WEIGHTS[gi]);
+      const type: HoldType = last || i === rest ? 'jug' : pick(WEIGHTS[gi], this.rnd);
       h.push({ x, y, type, key: dyno ? 'dyno' : key, top: last });
       prevY = y;
     }
@@ -109,12 +126,11 @@ export class Boulder implements Scene {
   }
 
   reset() {
-    const s = this.game.state;
     this.lh = 0; this.rh = 1;
     this.lp = [this.holds[0].x, this.holds[0].y];
     this.rp = [this.holds[1].x, this.holds[1].y];
     this.tween = null;
-    this.maxGrip = 60 + s.ausdauer;
+    this.maxGrip = 60 + this.ausdauer;
     this.grip = this.maxGrip;
     this.fallY = 0; this.fallV = 0; this.fallT = 0;
     this.phase = 'ready';
@@ -122,8 +138,23 @@ export class Boulder implements Scene {
   }
 
   get next() { return Math.max(this.lh, this.rh) + 1; }
-  get moveCost() { return Math.max(2, COST[this.gi] - this.game.state.kraft * 0.15); }
-  get dynoWindow() { return 0.18 + this.game.state.kraft / 450; }
+  get kraft() { return this.duel ? DUEL_STAT : this.game.state.kraft; }
+  get ausdauer() { return this.duel ? DUEL_STAT : this.game.state.ausdauer; }
+  get moveCost() { return Math.max(2, COST[this.gi] - this.kraft * 0.15); }
+  get dynoWindow() { return 0.18 + this.kraft / 450; }
+
+  /** Network snapshot of this climber (duel) */
+  snap(): Snap {
+    const r1 = (p: P): P => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10];
+    return { lh: this.lh, rh: this.rh, lp: r1(this.lp), rp: r1(this.rp), g: Math.round(this.grip * 10) / 10, m: this.maxGrip, ph: this.phase, fy: Math.round(this.fallY), sh: this.shaking };
+  }
+  /** Ghost: take the opponent's snapshot (positions are smoothed in update) */
+  apply(sn: Snap) {
+    this.tgt = sn;
+    this.lh = sn.lh; this.rh = sn.rh; this.grip = sn.g; this.maxGrip = sn.m;
+    if (sn.ph !== this.phase) { if (sn.ph === 'fall') this.fallT = 0; this.phase = sn.ph; }
+    this.fallY = sn.fy; this.shaking = sn.sh;
+  }
 
   body() {
     let [lx, ly] = this.lp, [rx, ry] = this.rp;
@@ -166,6 +197,17 @@ export class Boulder implements Scene {
     const target = Math.min(-H + 14, b.hip[1] - 105);
     this.camY += (target - this.camY) * Math.min(1, dt * 4);
 
+    if (this.duel?.ghost) {
+      // opponent: glide towards the last received hand positions
+      const k = Math.min(1, dt * 15);
+      if (this.tgt) {
+        this.lp = [this.lp[0] + (this.tgt.lp[0] - this.lp[0]) * k, this.lp[1] + (this.tgt.lp[1] - this.lp[1]) * k];
+        this.rp = [this.rp[0] + (this.tgt.rp[0] - this.rp[0]) * k, this.rp[1] + (this.tgt.rp[1] - this.rp[1]) * k];
+      }
+      this.fallT += dt;
+      return;
+    }
+
     if (this.tween) {
       const tw = this.tween;
       tw.t += dt;
@@ -184,6 +226,7 @@ export class Boulder implements Scene {
 
     switch (this.phase) {
       case 'ready':
+        if (this.duel) break; // the duel scene starts the climb after the countdown
         if (inp.hit('a')) { this.phase = 'climb'; this.tries--; this.tryNo++; s.attempts++; audio.sfx('select'); }
         if (inp.hit('b')) this.game.go(this.game.hub());
         break;
@@ -236,6 +279,11 @@ export class Boulder implements Scene {
           this.fallY = Math.min(this.groundOffset(), this.fallY + this.fallV * dt);
           if (this.fallY >= this.groundOffset()) { audio.sfx('pop'); this.fx.burst(b.hip[0], 0, 14, ['#fff'], 40); }
         }
+        if (this.duel) {
+          // race: straight back to the start, it only costs time
+          if (this.fallT > 1) { this.reset(); this.phase = 'climb'; }
+          break;
+        }
         if (this.fallT > 1 && inp.hit('a')) {
           if (this.tries > 0) { this.reset(); audio.sfx('select'); }
           else this.game.finishDay();
@@ -244,6 +292,7 @@ export class Boulder implements Scene {
         break;
       }
       case 'top':
+        if (this.duel) { this.fallT += dt; break; }
         if (Math.random() < dt * 6) {
           const x = 40 + Math.random() * 240, y = this.camY + 20 + Math.random() * 60;
           this.fx.burst(x, y, 24, ['#ffd43b', '#ff6b6b', '#74c0fc', '#b2f2bb', '#fff'], 70);
@@ -288,6 +337,7 @@ export class Boulder implements Scene {
     const s = this.game.state;
     this.phase = 'top';
     this.fallT = 0;
+    if (this.duel) { this.game.audio.sfx('win'); this.duel.onTop?.(); return; }
     s.sent++;
     if (s.sent === 4) s.gripLeft = Math.max(0, Math.min(100, Math.round(100 * this.grip / this.maxGrip)));
     // sending is a workout, too
@@ -358,9 +408,23 @@ export class Boulder implements Scene {
       text(g, 'DYNO!', nh.x, nh.y + 10, '#ff4d6d', 'center');
     }
     // climber
-    person(g, LOOKS.hero, this.body());
+    person(g, this.duel?.ghost ? RIVAL : LOOKS.hero, this.body());
     this.fx.draw(g);
     g.restore();
+
+    if (this.duel) {
+      // duel view: the duel scene draws names, grip and results; only my dyno meter here
+      if (this.phase === 'dyno' && !this.duel.ghost) {
+        const bx = 108, by = 140, bw = 104;
+        panel(g, bx - 6, by - 16, bw + 12, 30);
+        text(g, 'DYNO! A', W / 2 - 5, by - 10, '#fff', 'center');
+        bar(g, bx, by, bw, 10, 0, 1, '#000');
+        const zw = bw * this.dynoWindow;
+        rect(g, bx + bw / 2 - zw / 2, by + 1, zw, 8, '#51cf66');
+        rect(g, bx + this.dynoPos() * bw - 1, by - 2, 3, 14, '#fff');
+      }
+      return;
+    }
 
     // HUD: grade + tries
     panel(g, 4, 4, 126, 30);

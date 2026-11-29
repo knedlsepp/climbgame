@@ -4,6 +4,7 @@ import { Game, Scene } from '../game';
 import { G, LOOKS, panel, Particles, person, rect, stand, text, W, wrap } from '../gfx';
 import { GRADES } from '../state';
 import { board, scoreFor } from '../board';
+import { lobby } from '../net';
 import { Leaderboard } from './leaderboard';
 import { livingRoom } from './bg';
 
@@ -53,6 +54,7 @@ export class Finale implements Scene {
       this.input = null;
       this.game.audio.sfx('win');
       board.add(name, this.game.state);
+      if (name.trim()) lobby.setName(name);
       this.game.go(new Leaderboard(this.game));
     };
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });

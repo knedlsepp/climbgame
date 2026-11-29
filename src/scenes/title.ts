@@ -7,6 +7,7 @@ import { mountains, sky } from './bg';
 import { Leaderboard } from './leaderboard';
 
 export class Title implements Scene {
+  duelOk = true;
   t = 0;
   constructor(private game: Game) {}
   enter() { this.game.audio.play(SONGS.title); }
@@ -58,6 +59,7 @@ const pages = () => [
 ];
 
 export class Intro implements Scene {
+  duelOk = true;
   i = 0;
   done = false;
   chars = 0;

@@ -9,6 +9,7 @@ import { Julia } from './scenes/julia';
 import { Kids } from './scenes/kids';
 import { Leaderboard } from './scenes/leaderboard';
 import { board } from './board';
+import { initDuel } from './duel';
 import { Title } from './scenes/title';
 
 const canvas = document.getElementById('screen') as HTMLCanvasElement;
@@ -54,6 +55,9 @@ if (import.meta.env.PROD && location.protocol === 'https:' && 'serviceWorker' in
   navigator.serviceWorker.register('./sw.js').catch(() => { /* not critical */ });
 }
 
+// Duel mode: find other players who have the game open right now
+if (!new URLSearchParams(location.search).has('scene') || new URLSearchParams(location.search).get('net') === 'local') initDuel(game);
+
 // Fetch the leaderboard in the background right away (not in dev scene mode)
 if (!new URLSearchParams(location.search).has('scene')) board.load();
 
@@ -63,7 +67,7 @@ document.fonts.load(`8px ${FONT}`).finally(() => {
   const scenes: Record<string, () => import('./game').Scene> = {
     boulder: () => new Boulder(game), kids: () => new Kids(game), julia: () => new Julia(game), finale: () => new Finale(game), hub: () => new Hub(game), board: () => new Leaderboard(game),
   };
-  if (q.has('scene')) (window as unknown as { game: Game }).game = game;
+  if (q.has('scene') || q.get('net') === 'local') (window as unknown as { game: Game }).game = game;
   if (q.has('grade')) game.state.sent = Math.min(q.get('scene') === 'finale' ? 4 : 3, Number(q.get('grade')));
   if (q.has('stats')) game.state.kraft = game.state.ausdauer = Number(q.get('stats'));
   game.go((scenes[q.get('scene') ?? ''] ?? (() => new Title(game)))(), true);

@@ -4,6 +4,8 @@ import { Input } from './input';
 import { daysLeft, newState, State } from './state';
 
 export interface Scene {
+  /** a duel may interrupt this scene (menus only) */
+  duelOk?: boolean;
   enter?(): void;
   update(dt: number): void;
   draw(g: G): void;
@@ -19,6 +21,9 @@ export class Game {
   private next: Scene | null = null;
   /** Factory hooks, set in main.ts to avoid import cycles */
   hub!: () => Scene;
+  /** global layer above every scene (duel notifications) */
+  overlay: { update(dt: number): void; draw(g: G): void } | null = null;
+  get fading() { return !!this.next; }
   finale!: () => Scene;
 
   constructor(private g: G) {
@@ -54,10 +59,14 @@ export class Game {
     } else if (this.fade > 0) {
       this.fade = Math.max(0, this.fade - dt * 5);
     }
+    if (!this.next) this.overlay?.update(dt);
     if (!this.next) this.scene.update(dt);
     this.input.endFrame();
     this.g.save();
     this.scene.draw(this.g);
+    this.g.restore();
+    this.g.save();
+    this.overlay?.draw(this.g);
     this.g.restore();
     if (this.fade > 0) {
       this.g.globalAlpha = Math.min(1, this.fade);

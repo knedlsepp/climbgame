@@ -9,6 +9,7 @@ import { Julia } from './julia';
 import { Kids } from './kids';
 
 export class Hub implements Scene {
+  duelOk = true;
   t = 0;
   sel = 0;
   constructor(private game: Game) {}

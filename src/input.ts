@@ -1,4 +1,4 @@
-export type Key = 'left' | 'right' | 'up' | 'down' | 'a' | 'b';
+export type Key = 'left' | 'right' | 'up' | 'down' | 'a' | 'b' | 'x';
 
 const MAP: Record<string, Key> = {
   ArrowLeft: 'left', KeyA: 'left',
@@ -7,6 +7,7 @@ const MAP: Record<string, Key> = {
   ArrowDown: 'down', KeyS: 'down',
   Space: 'a', Enter: 'a', KeyJ: 'a',
   Escape: 'b', Backspace: 'b', KeyK: 'b',
+  KeyX: 'x',
 };
 
 export class Input {
