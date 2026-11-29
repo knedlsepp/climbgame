@@ -121,7 +121,7 @@ export class Finale implements Scene {
     const s0 = this.game.state;
     const best = s0.sent > 0 ? GRADES[s0.sent - 1] : '';
     const line0 = s0.sent >= 4
-      ? `Die 8a ist gesendet – mit 39! Und das nach nur ${s0.day === 1 ? 'einem Tag' : `${s0.day} Tagen`}. Legende!`
+      ? `Die 8a ist gesendet – mit 39! Und das nach nur ${s0.day === 1 ? 'einem Tag' : `${s0.day} Tagen`}. Legendär!`
       : `${best ? `Bestes Projekt: ${best}. ` : ''}Die 8a wartet noch – aber mit 40 fängt das Bouldern erst richtig an!`;
     const lines0 = wrap(line0, 34);
     // panel grows with the text so nothing overlaps

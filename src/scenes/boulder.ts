@@ -430,7 +430,7 @@ export class Boulder implements Scene {
     if (this.phase === 'top' && this.fallT > 0.4) {
       panel(g, 40, 60, 240, 54);
       text(g, `SEND! ${GRADES[this.gi]}`, W / 2, 68, '#ffd27d', 'center', 16);
-      const sub = this.gi === 3 ? '8a mit 39! Legende!' : this.tries > 0 ? `Noch ${this.tries} ${this.tries === 1 ? 'Versuch' : 'Versuche'}: ${GRADES[this.gi + 1]}?` : `Morgen: ${GRADES[this.gi + 1]}`;
+      const sub = this.gi === 3 ? '8a mit 39! Legendär!' : this.tries > 0 ? `Noch ${this.tries} ${this.tries === 1 ? 'Versuch' : 'Versuche'}: ${GRADES[this.gi + 1]}?` : `Morgen: ${GRADES[this.gi + 1]}`;
       text(g, sub, W / 2, 88, '#fff', 'center');
       text(g, this.gi < 3 && this.tries > 0 ? 'A = weiter  B = Feierabend' : 'A = weiter', W / 2, 100, '#c0eb75', 'center');
     }
