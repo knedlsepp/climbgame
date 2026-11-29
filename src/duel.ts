@@ -40,6 +40,8 @@ export class DuelManager {
     const s = this.game.scene;
     if (this.game.fading || document.activeElement instanceof HTMLInputElement) return false;
     if (s instanceof Duel) return s.phase === 'done';
+    // still choosing an opponent: an incoming challenge is welcome (unless I already asked someone else)
+    if (s instanceof DuelLobby) return !this.pending;
     return !!s.duelOk;
   }
 
@@ -85,7 +87,7 @@ export class DuelManager {
           return;
         }
         if (!this.free()) { lobby.send({ t: 'ans', id, ok: false, busy: true }, from); return; }
-        const back = s instanceof Duel ? s.back : s;
+        const back = s instanceof Duel || s instanceof DuelLobby ? s.back : s;
         this.game.go(new ChallengePrompt(this.game, this, from, id, grade, seed, back));
         break;
       }

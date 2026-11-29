@@ -35,9 +35,10 @@ canvas {
 .ab { display: flex; gap: 14px; align-items: center; }
 #pad .ab .a { width: 70px; height: 70px; border-radius: 50%; background: #b0303a; border-color: #e0606a; }
 #pad .ab .b { border-radius: 50%; margin-top: 30px; }
-#pad .ab .x { display: none; width: auto; height: 30px; padding: 0 10px; font: 12px monospace; align-self: flex-start;
-  background: #5a1d3a; border-color: #ff8fa3; }
-body.peers #pad .ab .x { display: block; }
+/* duel button: top centre of the screen, far away from A/B */
+#pad #duel-btn { display: none; position: fixed; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  width: auto; height: 26px; padding: 0 14px; font: 12px monospace; background: #5a1d3a; border-color: #ff8fa3; z-index: 4; }
+body.peers #pad #duel-btn { display: block; }
 #name-input {
   position: fixed; box-sizing: border-box; z-index: 5;
   font-family: 'Press Start 2P', monospace; color: #1a1020; background: #f4f0e8;
