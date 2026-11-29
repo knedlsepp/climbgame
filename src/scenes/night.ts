@@ -5,20 +5,21 @@ import { daysLeft } from '../state';
 /** Short "a day passes" interlude between a training and the next day. */
 export class Night implements Scene {
   t = 0;
+  done = false;
   stars = Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * 110, Math.random() * 6]);
   constructor(private game: Game, private then: () => Scene) {}
   enter() { this.game.audio.stop(); this.game.audio.sfx('night'); }
 
   update(dt: number) {
     this.t += dt;
-    if ((this.t > 0.8 && this.game.input.hit('a')) || this.t > 3.6) {
-      this.t = -99; // only once
+    if (!this.done && ((this.t > 0.8 && this.game.input.hit('a')) || this.t > 3.6)) {
+      this.done = true;
       this.game.go(this.then());
     }
   }
 
   draw(g: G) {
-    const t = Math.max(0, this.t);
+    const t = this.t;
     bands(g, 0, 0, W, H, '#0b0820', '#2b1d4d', 10);
     for (const [x, y, p] of this.stars) {
       if (Math.sin(t * 3 + p) > -0.3) rect(g, Math.round(x), Math.round(y), 1, 1, '#fff');
