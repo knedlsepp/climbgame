@@ -1,9 +1,9 @@
 // Offline cache for Projekt 8a: pages network-first (so new versions arrive),
 // everything else cache-first with background refresh.
-const CACHE = 'projekt8a-v1';
+const CACHE = 'projekt8a-v2';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon-32.png', './apple-touch-icon.png'])));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
