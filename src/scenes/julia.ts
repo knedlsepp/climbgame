@@ -7,7 +7,7 @@ import { livingRoom } from './bg';
 
 type Phase = 'intro' | 'run' | 'miss' | 'lift' | 'result';
 const HX = 110, GY = 152;
-const LIFT_TIME = 8;
+const LIFT_TIME = 9;
 
 export class Julia implements Scene {
   phase: Phase = 'intro';
@@ -37,10 +37,10 @@ export class Julia implements Scene {
         if (inp.hit('b')) this.game.go(this.game.hub());
         break;
       case 'run': {
-        this.jx -= 130 * dt;
+        this.jx -= 155 * dt;
         const d = this.jx - HX;
         if (inp.hit('a')) {
-          if (d <= 28 && d >= 10) {
+          if (d <= 26 && d >= 12) {
             this.setPhase('lift');
             this.b = (Math.random() - 0.5) * 0.2; this.bv = 0;
             audio.sfx('jump');
@@ -55,10 +55,10 @@ export class Julia implements Scene {
         }
         break;
       case 'lift': {
-        const wob = 1.4 - s.ausdauer / 120;
-        this.bv += ((Math.random() - 0.5) * 6 * wob + this.b * 1.2) * dt;
-        if (inp.down('left')) this.bv -= 3 * dt;
-        if (inp.down('right')) this.bv += 3 * dt;
+        const wob = 1.6 - s.ausdauer / 140;
+        this.bv += ((Math.random() - 0.5) * 10 * wob + this.b * 2.2) * dt;
+        if (inp.down('left')) this.bv -= 3.3 * dt;
+        if (inp.down('right')) this.bv += 3.3 * dt;
         this.bv *= Math.pow(0.6, dt);
         this.b += this.bv * dt;
         this.held += dt;
@@ -134,7 +134,7 @@ export class Julia implements Scene {
       panel(g, bx - 6, by - 8, bw + 12, 30);
       rect(g, bx, by, bw, 8, '#3a2a40');
       const scale = bw / 220;
-      rect(g, bx + 10 * scale, by, 18 * scale, 8, '#51cf66');
+      rect(g, bx + 12 * scale, by, 14 * scale, 8, '#51cf66');
       const d = Math.max(0, this.jx - HX);
       rect(g, bx + Math.min(bw, d * scale) - 1, by - 2, 3, 12, '#ff4d6d');
       text(g, 'A beim Grünen!', bx + bw / 2, by + 11, '#fff', 'center');
@@ -157,10 +157,10 @@ export class Julia implements Scene {
       rect(g, bx + 16, by + 13, (bw - 32) * (1 - this.held / LIFT_TIME), 4, '#ff8fa3');
     }
     if (this.phase === 'intro') {
-      panel(g, 150, 40, 164, 84);
+      panel(g, 150, 34, 164, 96);
       const lines = wrap(`${CONFIG.wife} nimmt Anlauf! Drück A im richtigen Moment, dann mit links/rechts die Balance halten.`, 18);
-      lines.forEach((l, i) => text(g, l, 158, 48 + i * 11));
-      text(g, 'A = Musik ab!', 232, 112, '#c0eb75', 'center');
+      lines.forEach((l, i) => text(g, l, 158, 42 + i * 11));
+      text(g, 'A = Musik ab!', 232, 116, '#c0eb75', 'center');
     }
     if (this.phase === 'result' && this.pt > 0.4) {
       panel(g, 150, 40, 164, 84);
