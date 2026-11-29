@@ -115,7 +115,7 @@ export class DuelManager {
     const s = this.game.scene;
     if (this.game.input.hit('x') && s.duelOk) {
       if (lobby.peers.size > 0) this.game.go(new DuelLobby(this.game, this, s));
-      else this.showToast(lobby.status === 'failed' ? 'Duell nicht verfügbar (offline)' : 'Gerade ist niemand sonst online.');
+      else this.showToast(lobby.status === 'failed' ? 'Comp nicht verfügbar (offline)' : 'Gerade ist niemand sonst online.');
     }
   }
 
@@ -126,10 +126,10 @@ export class DuelManager {
       const y = Math.min(0, -14 + (6 - this.toastT) * 60, -14 + this.toastT * 60);
       rect(g, 0, y, W, 14, '#1a1020');
       rect(g, 0, y + 13, W, 1, '#ffd27d');
-      const hint = s.duelOk && lobby.peers.size > 0 ? (touch() ? '  Duell-Knopf!' : '  X = Duell') : '';
+      const hint = s.duelOk && lobby.peers.size > 0 ? (touch() ? '  Comp-Knopf!' : '  X = Comp') : '';
       text(g, this.toast + hint, W / 2, y + 3, '#ffd27d', 'center');
     } else if (s.duelOk && lobby.peers.size > 0) {
-      const label = `${touch() ? 'Duell' : 'X = Duell'} (${lobby.peers.size})`;
+      const label = `${touch() ? 'Comp' : 'X = Comp'} (${lobby.peers.size})`;
       const w = label.length * 8 + 6;
       const by = s.badgeY ?? H - 13;
       rect(g, W - w - 2, by, w, 12, '#1a1020');
@@ -204,7 +204,7 @@ export class DuelLobby implements Scene {
   draw(g: G) {
     livingRoom(g, this.t);
     panel(g, 20, 10, W - 40, 160);
-    text(g, 'DUELL', W / 2, 18, '#ffd27d', 'center', 16, '#5a1d3a');
+    text(g, 'COMP', W / 2, 18, '#ffd27d', 'center', 16, '#5a1d3a');
     text(g, 'Wer ist zuerst oben?', W / 2, 38, '#fff', 'center');
     if (this.input) {
       text(g, 'Wie heißt du?', W / 2, 74, '#fff', 'center');
@@ -267,7 +267,7 @@ export class ChallengePrompt implements Scene {
     g.fillRect(0, 0, W, H);
     panel(g, 30, 46, W - 60, 86);
     text(g, 'HERAUSFORDERUNG!', W / 2, 54, '#ffd27d', 'center');
-    text(g, `${lobby.peers.get(this.from) ?? 'Jemand'} will ein Duell`, W / 2, 72, '#fff', 'center');
+    text(g, `${lobby.peers.get(this.from) ?? 'Jemand'} will eine Comp`, W / 2, 72, '#fff', 'center');
     rect(g, W / 2 - 34, 86, 10, 10, '#1a1020');
     rect(g, W / 2 - 33, 87, 8, 8, GRADE_COLOR[this.grade]);
     text(g, `Grad ${GRADES[this.grade]}`, W / 2 - 18, 88, '#fff');
