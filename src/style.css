@@ -35,10 +35,14 @@ canvas {
 .ab { display: flex; gap: 14px; align-items: center; }
 #pad .ab .a { width: 70px; height: 70px; border-radius: 50%; background: #b0303a; border-color: #e0606a; }
 #pad .ab .b { border-radius: 50%; margin-top: 30px; }
-/* duel button: top centre of the screen, far away from A/B */
-#pad #duel-btn { display: none; position: fixed; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-  width: auto; height: 26px; padding: 0 14px; font: 12px monospace; background: #5a1d3a; border-color: #ff8fa3; z-index: 4; }
-body.peers #pad #duel-btn { display: block; }
+/* Comp button: centred above the controls, far from A/B */
+#pad { position: relative; }
+#pad #duel-btn { visibility: hidden; position: absolute; top: -52px; left: 50%; transform: translateX(-50%);
+  width: auto; height: 40px; padding: 0 18px;
+  font: bold 14px monospace; background: #8a2350; border-color: #ff8fa3; border-radius: 20px; white-space: nowrap;
+  animation: comp-pulse 1.6s ease-in-out infinite; }
+@keyframes comp-pulse { 50% { box-shadow: 0 0 12px #ff8fa3; } }
+body.peers #pad #duel-btn { visibility: visible; }
 #name-input {
   position: fixed; box-sizing: border-box; z-index: 5;
   font-family: 'Press Start 2P', monospace; color: #1a1020; background: #f4f0e8;
@@ -57,4 +61,7 @@ body.peers #pad #duel-btn { display: block; }
     margin-right: max(16px, env(safe-area-inset-right)); margin-left: 6px; }
   #pad .ab .a { width: 58px; height: 58px; }
   #pad .ab .b { margin-top: 0; }
+  /* under the d-pad, left side */
+  #pad #duel-btn { position: fixed; top: auto; transform: none; height: 36px; padding: 0; width: 130px;
+    left: max(24px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); }
 }
