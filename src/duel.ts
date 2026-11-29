@@ -63,7 +63,7 @@ export class DuelManager {
     if (ok) { this.startDuel(p.to, p.grade, p.seed, p.back); return; }
     const s = this.game.scene;
     const name = lobby.peers.get(p.to) ?? 'Der andere';
-    const msg = why === 'busy' ? `${name} ist gerade beschäftigt.` : why === 'weg' ? `${name} ist offline gegangen.` : `${name} will gerade nicht.`;
+    const msg = why === 'busy' ? `${name} ist beschäftigt.` : why === 'weg' ? `${name} ist offline.` : `${name} will gerade nicht.`;
     if (s instanceof DuelLobby || s instanceof Duel) s.info = msg;
   }
 
@@ -131,8 +131,9 @@ export class DuelManager {
     } else if (s.duelOk && lobby.peers.size > 0) {
       const label = `${touch() ? 'Duell' : 'X = Duell'} (${lobby.peers.size})`;
       const w = label.length * 8 + 6;
-      rect(g, W - w - 2, H - 13, w, 12, '#1a1020');
-      text(g, label, W - 5, H - 11, '#ffd27d', 'right');
+      const by = s.badgeY ?? H - 13;
+      rect(g, W - w - 2, by, w, 12, '#1a1020');
+      text(g, label, W - 5, by + 2, '#ffd27d', 'right');
     }
   }
 }
@@ -405,7 +406,7 @@ export class Duel implements Scene {
       text(g, line, W / 2, 80, '#fff', 'center');
       const rc2 = lobby.rec(this.peer);
       if (this.info) text(g, this.info, W / 2, 94, '#ff8fa3', 'center');
-      else if (rc2) text(g, `Bilanz gegen ${this.oppName}: ${rc2.w}:${rc2.l}`, W / 2, 94, '#8fd3ff', 'center');
+      else if (rc2) text(g, `Bilanz: ${rc2.w}:${rc2.l}`, W / 2, 94, '#8fd3ff', 'center');
       const waiting = duelManager?.pending && !this.gone;
       text(g, waiting ? `Warte auf ${this.oppName}...` : this.gone ? 'B = zurück' : 'A = Revanche  B = zurück', W / 2, 112, '#c0eb75', 'center');
     }

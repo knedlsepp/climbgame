@@ -9,6 +9,7 @@ const ROWS = 9;
 /** Trainer leaderboard, reachable from the title screen and after the finale */
 export class Leaderboard implements Scene {
   duelOk = true;
+  badgeY = 0;
   t = 0;
   sel = 0;
   constructor(private game: Game) {}

@@ -460,7 +460,7 @@ export class Boulder implements Scene {
 
     if (this.phase === 'dyno') {
       const bx = 80, by = 140, bw = 160;
-      panel(g, bx - 8, by - 18, bw + 16, 34);
+      panel(g, bx - 28, by - 18, bw + 56, 34);
       text(g, 'DYNO! A im grünen Bereich', W / 2, by - 12, '#fff', 'center');
       bar(g, bx, by, bw, 10, 0, 1, '#000');
       const zw = bw * this.dynoWindow;

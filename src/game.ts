@@ -6,6 +6,8 @@ import { daysLeft, newState, State } from './state';
 export interface Scene {
   /** a duel may interrupt this scene (menus only) */
   duelOk?: boolean;
+  /** where the small duel badge goes in this scene (top of a 12px strip) */
+  badgeY?: number;
   enter?(): void;
   update(dt: number): void;
   draw(g: G): void;

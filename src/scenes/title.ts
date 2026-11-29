@@ -60,6 +60,7 @@ const pages = () => [
 
 export class Intro implements Scene {
   duelOk = true;
+  badgeY = 84;
   i = 0;
   done = false;
   chars = 0;

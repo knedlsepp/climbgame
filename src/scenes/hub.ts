@@ -10,6 +10,7 @@ import { Kids } from './kids';
 
 export class Hub implements Scene {
   duelOk = true;
+  badgeY = 28;
   t = 0;
   sel = 0;
   constructor(private game: Game) {}
