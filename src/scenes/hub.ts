@@ -20,8 +20,8 @@ export class Hub implements Scene {
     const s = this.game.state;
     return [
       { label: `Boulderhalle: ${GRADES[s.sent]}`, hint: '5 Versuche pro Tag, mehrere Grade!', go: () => new Boulder(this.game) },
-      { label: 'Kinder-Kettlebells', hint: 'Kraft: Züge kosten weniger Grip', go: () => new Kids(this.game) },
-      { label: `${CONFIG.wife}-Hebefigur`, hint: 'Ausdauer: größerer Grip-Tank', go: () => new Julia(this.game) },
+      { label: 'Kinder-Kettlebells', hint: 'Training: +Kraft = Züge billiger', go: () => new Kids(this.game) },
+      { label: `${CONFIG.wife}-Hebefigur`, hint: 'Training: +Ausdauer = mehr Grip', go: () => new Julia(this.game) },
     ];
   }
 
@@ -67,10 +67,11 @@ export class Hub implements Scene {
 
     // menu
     panel(g, 6, 88, 196, 58);
+    text(g, 'Training für die Halle:', 14, 109, '#9d8fd0');
     this.options.forEach((o, i) => {
-      const y = 96 + i * 15;
-      if (i === this.sel) arrow(g, 17, y + 3, 'right', '#ffd27d');
-      text(g, o.label, 26, y, i === this.sel ? '#ffd27d' : '#fff');
+      const y = [94, 121, 133][i];
+      if (i === this.sel) arrow(g, i ? 21 : 17, y + 3, 'right', '#ffd27d');
+      text(g, o.label, i ? 30 : 26, y, i === this.sel ? '#ffd27d' : '#fff');
     });
     panel(g, 6, 150, W - 12, 24);
     text(g, this.options[this.sel].hint, 14, 158, '#e0e0ff');
