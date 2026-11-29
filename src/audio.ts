@@ -143,7 +143,7 @@ export class Chip {
     src.stop(t + len + 0.01);
   }
 
-  sfx(name: 'blip' | 'grab' | 'wrong' | 'fall' | 'win' | 'giggle' | 'heart' | 'select' | 'jump' | 'pop') {
+  sfx(name: 'blip' | 'grab' | 'wrong' | 'fall' | 'win' | 'giggle' | 'heart' | 'select' | 'jump' | 'pop' | 'night') {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
     const T = (f: number, dt: number, d: number, w: OscillatorType = 'square', v = 0.25, s?: number) => this.tone(f, t + dt, d, w, v, s);
@@ -154,6 +154,7 @@ export class Chip {
       case 'wrong': T(110, 0, 0.18, 'sawtooth', 0.3); break;
       case 'fall': T(700, 0, 0.6, 'square', 0.25, 80); break;
       case 'jump': T(300, 0, 0.18, 'square', 0.25, 900); break;
+      case 'night': [784, 659, 523, 392].forEach((f, i) => T(f, i * 0.22, 0.3, 'triangle', 0.3)); break;
       case 'pop': this.drum('s', t, 0.3); break;
       case 'win': [523, 659, 784, 1047, 784, 1047].forEach((f, i) => T(f, i * 0.08, 0.1)); break;
       case 'giggle': [1200, 1500, 1250, 1600, 1300].forEach((f, i) => T(f, i * 0.05, 0.04, 'triangle', 0.3)); break;

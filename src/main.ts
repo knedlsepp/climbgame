@@ -1,3 +1,4 @@
+import { Night } from './scenes/night';
 import '@fontsource/press-start-2p/latin-400.css';
 import '@fontsource/press-start-2p/latin-ext-400.css';
 import { Game } from './game';
@@ -30,6 +31,7 @@ fit();
 const game = new Game(g);
 game.hub = () => new Hub(game);
 game.finale = () => new Finale(game);
+game.night = (then) => new Night(game, then);
 
 // Phones: an edge swipe (back gesture) next to the touch pad would leave the page,
 // and in a tab without history that closes the tab. Keep one spare history entry

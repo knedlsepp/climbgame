@@ -27,6 +27,7 @@ export class Game {
   overlay: { update(dt: number): void; draw(g: G): void } | null = null;
   get fading() { return !!this.next; }
   finale!: () => Scene;
+  night!: (then: () => Scene) => Scene;
 
   constructor(private g: G) {
     this.input.onAny = () => this.audio.unlock();
@@ -45,8 +46,8 @@ export class Game {
   /** Called by activity scenes when the day is done */
   finishDay() {
     this.state.day++;
-    if (this.state.sent >= 4 || daysLeft(this.state) <= 0) this.go(this.finale());
-    else this.go(this.hub());
+    if (this.state.sent >= 4) this.go(this.finale());
+    else this.go(this.night(daysLeft(this.state) <= 0 ? this.finale : this.hub));
   }
 
   frame(dt: number) {
