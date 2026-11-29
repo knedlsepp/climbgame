@@ -1,23 +1,98 @@
 import { bands, G, H, line, rect, W } from '../gfx';
 
+// ---- sky that follows the player's local time of day ----
+// Sun elevation from the local clock and date. Latitude is assumed to be
+// central Europe; longitude is taken from the time zone (standard meridian).
+// ?hour=21.5 overrides the clock for testing.
+const LAT = 47.5 * Math.PI / 180;
+function sunNow(): { elev: number; ha: number } {
+  const now = new Date();
+  const q = new URLSearchParams(location.search).get('hour');
+  const start = new Date(now.getFullYear(), 0, 1);
+  const day = Math.floor((now.getTime() - start.getTime()) / 864e5) + 1;
+  const jan = new Date(now.getFullYear(), 0, 1).getTimezoneOffset();
+  const jul = new Date(now.getFullYear(), 6, 1).getTimezoneOffset();
+  const dst = (Math.max(jan, jul) - now.getTimezoneOffset()) / 60; // 1 in summer time
+  let hours = now.getHours() + now.getMinutes() / 60 - dst;
+  if (q !== null && !isNaN(Number(q))) hours = Number(q) - dst;
+  const B = 2 * Math.PI * (day - 81) / 364;
+  const eot = (9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B)) / 60;
+  const ha = (hours + eot - 12) * 15 * Math.PI / 180;
+  const decl = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (284 + day) / 365);
+  const elev = Math.asin(Math.sin(LAT) * Math.sin(decl) + Math.cos(LAT) * Math.cos(decl) * Math.cos(ha)) * 180 / Math.PI;
+  return { elev, ha: ha * 180 / Math.PI };
+}
+
+interface SkyKey { e: number; top: string; bottom: string; mtn: string[]; cloud: string }
+const KEYS: SkyKey[] = [
+  { e: -14, top: '#0b0a24', bottom: '#1d1a4a', mtn: ['#2a2347', '#1f1a38', '#15112a'], cloud: '#3a3866' },
+  { e: -5, top: '#2b1d5c', bottom: '#f28f6b', mtn: ['#6b3d7a', '#4a2a63', '#2e1d47'], cloud: '#e8a0a8' },
+  { e: 3, top: '#4a6fb5', bottom: '#ffc58a', mtn: ['#7a5a8a', '#5a3f6e', '#3b2a52'], cloud: '#fff0dc' },
+  { e: 14, top: '#4aa3df', bottom: '#bfe8ff', mtn: ['#6f8fb0', '#4f6f8f', '#34506b'], cloud: '#ffffff' },
+];
+const hex = (h: string) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const lerp = (a: string, b: string, t: number) =>
+  '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+
+export interface SkyLook { elev: number; ha: number; top: string; bottom: string; mtn: string[]; cloud: string; night: number }
+let cache: SkyLook | null = null, cacheAt = -1e9;
+/** current sky colours (recomputed every 30 s) */
+export function skyLook(): SkyLook {
+  const now = performance.now();
+  if (cache && now - cacheAt < 30000) return cache;
+  const { elev, ha } = sunNow();
+  let i = 0;
+  while (i < KEYS.length - 2 && elev > KEYS[i + 1].e) i++;
+  const a = KEYS[i], b = KEYS[i + 1];
+  const t = Math.max(0, Math.min(1, (elev - a.e) / (b.e - a.e)));
+  cache = {
+    elev, ha,
+    top: lerp(a.top, b.top, t), bottom: lerp(a.bottom, b.bottom, t), cloud: lerp(a.cloud, b.cloud, t),
+    mtn: a.mtn.map((c, k) => lerp(c, b.mtn[k], t)),
+    night: Math.max(0, Math.min(1, (-2 - elev) / 8)), // 0 = day, 1 = full night
+  };
+  cacheAt = now;
+  return cache;
+}
+
+function moon(g: G, x: number, y: number, r: number, bg: string) {
+  g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  g.fillStyle = bg; g.beginPath(); g.arc(x - r * 0.45, y - r * 0.3, r * 0.85, 0, Math.PI * 2); g.fill();
+}
+
 export function sky(g: G, t: number) {
-  bands(g, 0, 0, W, 120, '#2b1d5c', '#f28f6b', 10);
+  const L = skyLook();
+  bands(g, 0, 0, W, 120, L.top, L.bottom, 10);
   // stars
-  for (let i = 0; i < 30; i++) {
-    const x = (i * 97) % W, y = (i * 53) % 60;
-    if ((Math.floor(t * 2) + i) % 7) rect(g, x, y, 1, 1, '#fff6d5');
+  if (L.night > 0.2) {
+    for (let i = 0; i < 30; i++) {
+      const x = (i * 97) % W, y = (i * 53) % 60;
+      if ((Math.floor(t * 2) + i) % 7 && (i % 10) / 10 < L.night) rect(g, x, y, 1, 1, '#fff6d5');
+    }
   }
-  // sun
-  rect(g, 236, 70, 28, 28, '#ffd27d');
-  rect(g, 232, 74, 36, 20, '#ffd27d');
-  for (let y = 78; y < 98; y += 4) rect(g, 230, y, 40, 1, '#f5a26b');
+  if (L.night > 0.5) moon(g, 70, 30, 9, L.top);
+  // sun: low and orange near the horizon, small and pale high up
+  if (L.elev > -3) {
+    // kept left (morning) or right (afternoon) of the title text
+    const x = L.ha < 0 ? 52 : 268;
+    const y = Math.round(Math.max(30, 84 - L.elev * 3));
+    if (L.elev < 10) {
+      rect(g, x - 14, y, 28, 28, '#ffd27d');
+      rect(g, x - 18, y + 4, 36, 20, '#ffd27d');
+      for (let yy = y + 8; yy < y + 28; yy += 4) rect(g, x - 20, yy, 40, 1, '#f5a26b');
+    } else {
+      rect(g, x - 9, y, 18, 18, '#fff3b0');
+      rect(g, x - 12, y + 3, 24, 12, '#fff3b0');
+    }
+  }
 }
 
 export function mountains(g: G) {
+  const m = skyLook().mtn;
   const layers: [string, number, number, number][] = [
-    ['#6b3d7a', 95, 0.05, 30],
-    ['#4a2a63', 115, 0.08, 24],
-    ['#2e1d47', 135, 0.12, 18],
+    [m[0], 95, 0.05, 30],
+    [m[1], 115, 0.08, 24],
+    [m[2], 135, 0.12, 18],
   ];
   for (const [c, base, f, amp] of layers) {
     g.fillStyle = c;
@@ -35,11 +110,20 @@ export function livingRoom(g: G, t: number) {
   for (let x = 0; x < W; x += 16) rect(g, x, 0, 8, 130, '#e3cf98');
   // window with sky
   rect(g, 208, 18, 72, 52, '#5a3a22');
-  bands(g, 212, 22, 64, 44, '#7ec8e3', '#d8f3ff', 5);
+  const L = skyLook();
+  bands(g, 212, 22, 64, 44, L.top, L.bottom, 5);
+  g.save(); g.beginPath(); g.rect(212, 22, 64, 44); g.clip();
+  if (L.night > 0.3) {
+    for (const [x, y] of [[218, 27], [231, 34], [252, 26], [266, 31], [224, 50], [259, 47], [270, 56]]) rect(g, x, y, 1, 1, '#fff6d5');
+    if (L.night > 0.5) moon(g, 262, 31, 5, L.top);
+  } else if (L.elev > -3 && L.elev < 12) {
+    // low sun peeking in at morning/evening
+    const sx = L.ha < 0 ? 222 : 266;
+    rect(g, sx - 4, 52 - Math.max(0, L.elev), 8, 8, '#ffd27d');
+  }
   // cloud drifts behind the glass (clipped to the window, behind the frame bars)
   const cx = 212 + ((t * 6) % 80) - 14;
-  g.save(); g.beginPath(); g.rect(212, 22, 64, 44); g.clip();
-  rect(g, cx, 30, 14, 4, '#fff'); rect(g, cx + 3, 27, 7, 3, '#fff');
+  rect(g, cx, 36, 14, 4, L.cloud); rect(g, cx + 3, 33, 7, 3, L.cloud);
   g.restore();
   rect(g, 243, 22, 2, 44, '#5a3a22');
   rect(g, 212, 43, 64, 2, '#5a3a22');
